@@ -16,7 +16,8 @@ function loadEnvironmentFiles(): void {
 
   for (const file of candidates) {
     if (existsSync(file)) {
-      loadDotenv({ path: file, override: false });
+      // dotenv 18 logs an "injected env" line for every load. Keep the Next.js console clean.
+      loadDotenv({ path: file, override: false, quiet: true });
     }
   }
 }

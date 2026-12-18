@@ -78,17 +78,30 @@ export function SiteHeader(): React.JSX.Element {
             </Link>
           ) : null}
           {role === "admin" ? (
-            <Link
-              href="/admin/seller-applications"
-              onClick={() => setMenuOpen(false)}
-              className={
-                mobile
-                  ? "text-sm font-medium text-slate-200"
-                  : "text-sm font-medium text-slate-300 transition hover:text-white"
-              }
-            >
-              Applications
-            </Link>
+            <>
+              <Link
+                href="/admin/categories"
+                onClick={() => setMenuOpen(false)}
+                className={
+                  mobile
+                    ? "text-sm font-medium text-slate-200"
+                    : "text-sm font-medium text-slate-300 transition hover:text-white"
+                }
+              >
+                Categories
+              </Link>
+              <Link
+                href="/admin/seller-applications"
+                onClick={() => setMenuOpen(false)}
+                className={
+                  mobile
+                    ? "text-sm font-medium text-slate-200"
+                    : "text-sm font-medium text-slate-300 transition hover:text-white"
+                }
+              >
+                Applications
+              </Link>
+            </>
           ) : null}
           <Link
             href="/profile"
