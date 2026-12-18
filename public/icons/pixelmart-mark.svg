@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PixelMart mark">
+  <rect width="64" height="64" rx="16" fill="#2563eb"/>
+  <path fill="#ffffff" d="M16 14h32a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6Zm2 8v8h8v-8h-8Zm20 0v8h8v-8h-8ZM18 38v8h8v-8h-8Zm20 0v8h8v-8h-8Z"/>
+</svg>
