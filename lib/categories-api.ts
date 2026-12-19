@@ -28,21 +28,7 @@ interface ApiFailure {
   error?: { code?: string; message?: string };
 }
 
-async function request<TData>(
-  apiBaseUrl: string,
-  path: string,
-  init: RequestInit = {},
-): Promise<TData> {
-  const token = await getApiJwt();
-  const response = await fetch(`${apiBaseUrl}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-      ...init.headers,
-    },
-  });
-
+async function parseResponse<TData>(response: Response): Promise<TData> {
   const payload = (await response.json().catch(() => null)) as
     ApiResponse<TData> | ApiFailure | null;
 
@@ -58,8 +44,83 @@ async function request<TData>(
   return payload.data;
 }
 
+async function request<TData>(
+  apiBaseUrl: string,
+  path: string,
+  init: RequestInit = {},
+): Promise<TData> {
+  const token = await getApiJwt();
+  const response = await fetch(`${apiBaseUrl}${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+      ...init.headers,
+    },
+  });
+
+  return parseResponse<TData>(response);
+}
+
+async function publicRequest<TData>(
+  apiBaseUrl: string,
+  path: string,
+  init: RequestInit = {},
+): Promise<TData> {
+  const response = await fetch(`${apiBaseUrl}${path}`, {
+    ...init,
+    cache: "no-store",
+    headers: {
+      Accept: "application/json",
+      ...init.headers,
+    },
+  });
+
+  return parseResponse<TData>(response);
+}
+
 function adminById(id: string): string {
   return API_ROUTES.CATEGORIES.ADMIN_BY_ID.replace(":id", encodeURIComponent(id));
+}
+
+const ACTIVE_CATEGORY_RETRY_DELAYS_MS = [250, 500, 1000] as const;
+
+function delay(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+function isTransientCategoryError(error: unknown): boolean {
+  if (error instanceof CategoryApiError) {
+    return (
+      error.code === "DATABASE_UNAVAILABLE" ||
+      error.status === 502 ||
+      error.status === 503 ||
+      error.status === 504
+    );
+  }
+
+  return error instanceof TypeError;
+}
+
+export async function listActiveCategories(
+  apiBaseUrl: string,
+): Promise<{ categories: CategoryView[] }> {
+  let retryIndex = 0;
+
+  while (true) {
+    try {
+      return await publicRequest(apiBaseUrl, API_ROUTES.CATEGORIES.LIST);
+    } catch (error) {
+      const retryDelay = ACTIVE_CATEGORY_RETRY_DELAYS_MS[retryIndex];
+
+      if (retryDelay === undefined || !isTransientCategoryError(error)) {
+        throw error;
+      }
+
+      retryIndex += 1;
+      await delay(retryDelay);
+    }
+  }
 }
 
 export function listAdminCategories(apiBaseUrl: string): Promise<{ categories: CategoryView[] }> {

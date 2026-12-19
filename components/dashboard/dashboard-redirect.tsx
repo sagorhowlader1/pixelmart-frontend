@@ -32,7 +32,7 @@ export function DashboardRedirect(): React.JSX.Element {
       return;
     }
 
-    router.replace("/profile");
+    router.replace("/dashboard/seller/products");
   }, [isPending, session, router]);
 
   return (
