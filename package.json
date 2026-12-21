@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build:shared": "corepack pnpm --dir packages/shared build",
+    "build": "corepack pnpm run build:shared && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -37,5 +38,6 @@
     "tailwindcss": "3.4.19",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
-  }
+  },
+  "packageManager": "pnpm@10.20.0"
 }
