@@ -5,7 +5,7 @@ import {
   DEFAULT_USER_ROLE,
   getAuthBaseUrl,
   signUpServerSchema,
-  withLoopbackOriginVariants,
+  withLocalDevelopmentOrigins,
 } from "@pixelmart/shared";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
@@ -46,7 +46,7 @@ function createAuth() {
   return betterAuth({
     baseURL: baseUrl,
     secret: env.BETTER_AUTH_SECRET,
-    trustedOrigins: withLoopbackOriginVariants([baseUrl, ...env.WEB_ORIGIN]),
+    trustedOrigins: withLocalDevelopmentOrigins([baseUrl, ...env.WEB_ORIGIN], env.NODE_ENV),
     database: mongodbAdapter(mongoClient.db(env.MONGODB_DB_NAME), {
       client: mongoClient,
       transaction: false,
@@ -58,6 +58,11 @@ function createAuth() {
       autoSignIn: true,
     },
     socialProviders,
+    advanced: {
+      // Keep origin/CSRF checks enabled even when NODE_ENV=test so tests exercise
+      // the same protection as development and production.
+      disableOriginCheck: false,
+    },
     user: {
       additionalFields: {
         role: {

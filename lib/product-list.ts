@@ -37,10 +37,20 @@ export function parseProductListStatusFilter(value: string): ProductListStatusFi
   return isProductStatus(value) ? value : "";
 }
 
-export function formatProductPrice(value: number): string {
+export function formatProductPrice(value: number, currency = "BDT"): string {
+  const normalizedCurrency = currency.trim().toUpperCase();
+  const formattedNumber = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+
+  if (normalizedCurrency === "BDT") {
+    return `BDT ${formattedNumber}`;
+  }
+
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: normalizedCurrency,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);

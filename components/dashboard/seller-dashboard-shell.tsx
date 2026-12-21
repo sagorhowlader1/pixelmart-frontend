@@ -9,7 +9,10 @@ import { DEFAULT_USER_ROLE, isUserRole } from "@pixelmart/shared";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
-const sellerNavigation = [{ label: "Product Management", href: "/dashboard/seller/products" }];
+const sellerNavigation = [
+  { label: "Product Management", href: "/dashboard/seller/products" },
+  { label: "Customer Reviews", href: "/dashboard/seller/reviews" },
+];
 
 interface SellerDashboardShellProps {
   children: ReactNode;

@@ -163,9 +163,9 @@ describe("ProductListContent", () => {
     expect(html).toContain("Pro Creator Bundle");
     expect(html).toContain("Templates");
     expect(html).toContain("Regular price");
-    expect(html).toContain("$29.00");
+    expect(html).toContain("BDT 29.00");
     expect(html).toContain("Discount price");
-    expect(html).toContain("$19.00");
+    expect(html).toContain("BDT 19.00");
     expect(html).toContain("Pending review");
     expect(html).toContain("Created Jan 1, 2026");
     expect(html).toContain('src="https://example.com/thumb.png"');

@@ -6,20 +6,29 @@ import { useState } from "react";
 
 import { DEFAULT_USER_ROLE, isUserRole } from "@pixelmart/shared";
 
+import { CartLink } from "@/components/layout/cart-link";
 import { authClient } from "@/lib/auth-client";
 
 const navigation = [
-  { label: "Explore", href: "#marketplace" },
-  { label: "For creators", href: "#creators" },
-  { label: "Why PixelMart", href: "#why" },
+  { label: "Explore", href: "/explore" },
+  { label: "For creators", href: "/#creators" },
+  { label: "Why PixelMart", href: "/#why" },
 ];
 
-export function SiteHeader(): React.JSX.Element {
+interface SiteHeaderProps {
+  apiBaseUrl: string;
+}
+
+export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const role = session ? (isUserRole(session.user.role) ? session.user.role : DEFAULT_USER_ROLE) : null;
+  const role = session
+    ? isUserRole(session.user.role)
+      ? session.user.role
+      : DEFAULT_USER_ROLE
+    : null;
 
   async function handleSignOut(): Promise<void> {
     setIsSigningOut(true);
@@ -65,6 +74,39 @@ export function SiteHeader(): React.JSX.Element {
             Dashboard
           </Link>
           {role === "buyer" ? (
+            <CartLink
+              apiBaseUrl={apiBaseUrl}
+              mobile={mobile}
+              onNavigate={mobile ? () => setMenuOpen(false) : undefined}
+            />
+          ) : null}
+          {role === "buyer" ? (
+            <Link
+              href="/orders"
+              onClick={() => setMenuOpen(false)}
+              className={
+                mobile
+                  ? "text-sm font-medium text-slate-200"
+                  : "text-sm font-medium text-slate-300 transition hover:text-white"
+              }
+            >
+              Orders
+            </Link>
+          ) : null}
+          {role === "buyer" ? (
+            <Link
+              href="/dashboard/buyer/reviews"
+              onClick={() => setMenuOpen(false)}
+              className={
+                mobile
+                  ? "text-sm font-medium text-slate-200"
+                  : "text-sm font-medium text-slate-300 transition hover:text-white"
+              }
+            >
+              Reviews
+            </Link>
+          ) : null}
+          {role === "buyer" ? (
             <Link
               href="/seller/apply"
               onClick={() => setMenuOpen(false)}
@@ -79,6 +121,17 @@ export function SiteHeader(): React.JSX.Element {
           ) : null}
           {role === "admin" ? (
             <>
+              <Link
+                href="/admin/products"
+                onClick={() => setMenuOpen(false)}
+                className={
+                  mobile
+                    ? "text-sm font-medium text-slate-200"
+                    : "text-sm font-medium text-slate-300 transition hover:text-white"
+                }
+              >
+                Products
+              </Link>
               <Link
                 href="/admin/categories"
                 onClick={() => setMenuOpen(false)}
@@ -100,6 +153,17 @@ export function SiteHeader(): React.JSX.Element {
                 }
               >
                 Applications
+              </Link>
+              <Link
+                href="/dashboard/admin/reviews"
+                onClick={() => setMenuOpen(false)}
+                className={
+                  mobile
+                    ? "text-sm font-medium text-slate-200"
+                    : "text-sm font-medium text-slate-300 transition hover:text-white"
+                }
+              >
+                Reviews
               </Link>
             </>
           ) : null}
@@ -171,13 +235,13 @@ export function SiteHeader(): React.JSX.Element {
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Primary navigation">
           {navigation.map((item) => (
-            <a
+            <Link
               key={item.href}
               href={item.href}
               className="text-sm font-medium text-slate-300 transition hover:text-white"
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -213,14 +277,14 @@ export function SiteHeader(): React.JSX.Element {
         >
           <div className="flex flex-col gap-3">
             {navigation.map((item) => (
-              <a
+              <Link
                 key={item.href}
                 href={item.href}
                 className="text-sm font-medium text-slate-200"
                 onClick={() => setMenuOpen(false)}
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
             <div className="mt-1 flex flex-col gap-3 border-t border-white/10 pt-4">
               {authLinks(true)}

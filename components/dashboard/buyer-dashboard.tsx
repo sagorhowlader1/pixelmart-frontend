@@ -60,9 +60,12 @@ export function BuyerDashboard(): React.JSX.Element {
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">
             Buyer Dashboard
           </p>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Welcome back, {user.name}</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Welcome back, {user.name}
+          </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            Your PixelMart buyer account is active. Marketplace features will appear here in future phases.
+            Your PixelMart buyer account is active. Marketplace features will appear here in future
+            phases.
           </p>
         </div>
         <Badge>{USER_ROLE_LABELS[role]}</Badge>
@@ -72,27 +75,35 @@ export function BuyerDashboard(): React.JSX.Element {
         <Card className="lg:col-span-2">
           <CardHeader className="border-b">
             <CardTitle className="text-xl">Account overview</CardTitle>
-            <CardDescription>
-              Your signed-in buyer account details.
-            </CardDescription>
+            <CardDescription>Your signed-in buyer account details.</CardDescription>
           </CardHeader>
           <CardContent className="pt-6">
             <dl className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-md border bg-muted/30 p-4">
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Name</dt>
+                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  Name
+                </dt>
                 <dd className="mt-1 text-sm font-semibold">{user.name}</dd>
               </div>
               <div className="rounded-md border bg-muted/30 p-4">
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Email</dt>
+                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  Email
+                </dt>
                 <dd className="mt-1 break-all text-sm font-semibold">{user.email}</dd>
               </div>
               <div className="rounded-md border bg-muted/30 p-4">
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Role</dt>
+                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  Role
+                </dt>
                 <dd className="mt-1 text-sm font-semibold">{USER_ROLE_LABELS[role]}</dd>
               </div>
               <div className="rounded-md border bg-muted/30 p-4">
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Profile photo</dt>
-                <dd className="mt-1 break-all text-sm font-semibold">{user.image ?? "Not provided"}</dd>
+                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  Profile photo
+                </dt>
+                <dd className="mt-1 break-all text-sm font-semibold">
+                  {user.image ?? "Not provided"}
+                </dd>
               </div>
             </dl>
           </CardContent>
@@ -109,6 +120,9 @@ export function BuyerDashboard(): React.JSX.Element {
             </Button>
             <Button asChild variant="outline">
               <Link href="/seller/apply">Apply to become a seller</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/dashboard/buyer/reviews">My reviews</Link>
             </Button>
             <Button asChild variant="outline">
               <Link href="/">Browse marketplace</Link>

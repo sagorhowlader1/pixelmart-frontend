@@ -10,6 +10,7 @@ interface ConfirmDialogProps {
   description: string;
   confirmLabel: string;
   busyLabel: string;
+  confirmVariant?: "default" | "destructive";
   isBusy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -21,6 +22,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   busyLabel,
+  confirmVariant = "destructive",
   isBusy = false,
   onConfirm,
   onCancel,
@@ -72,7 +74,7 @@ export function ConfirmDialog({
           <Button type="button" variant="outline" onClick={onCancel} disabled={isBusy}>
             Cancel
           </Button>
-          <Button type="button" variant="destructive" onClick={onConfirm} disabled={isBusy}>
+          <Button type="button" variant={confirmVariant} onClick={onConfirm} disabled={isBusy}>
             {isBusy ? busyLabel : confirmLabel}
           </Button>
         </div>

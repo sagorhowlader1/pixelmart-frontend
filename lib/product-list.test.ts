@@ -55,9 +55,13 @@ describe("parseProductListStatusFilter", () => {
 });
 
 describe("product list formatting", () => {
-  it("formats prices in USD with two decimals", () => {
-    expect(formatProductPrice(29)).toBe("$29.00");
-    expect(formatProductPrice(19.5)).toBe("$19.50");
+  it("formats BDT prices with two decimals by default", () => {
+    expect(formatProductPrice(29)).toBe("BDT 29.00");
+    expect(formatProductPrice(19.5)).toBe("BDT 19.50");
+  });
+
+  it("formats an explicit non-BDT currency", () => {
+    expect(formatProductPrice(29, "USD")).toBe("$29.00");
   });
 
   it("formats valid dates and handles invalid date values", () => {
