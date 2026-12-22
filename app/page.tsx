@@ -1,7 +1,9 @@
+import { RecentReviews } from "@/components/home/recent-reviews";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FeatureCard } from "@/components/shared/feature-card";
 import { SectionHeading } from "@/components/shared/section-heading";
+import { getWebApiBaseUrl } from "@/lib/env";
 
 const foundations = [
   {
@@ -160,6 +162,8 @@ export default function HomePage(): React.JSX.Element {
           </div>
         </div>
       </section>
+
+      <RecentReviews apiBaseUrl={getWebApiBaseUrl()} />
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="rounded-2xl bg-gradient-to-br from-electric to-sky-500 px-6 py-12 text-center text-white sm:px-12">

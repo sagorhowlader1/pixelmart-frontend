@@ -1,8 +1,11 @@
-import type {
-  ReviewCreateInput,
-  ReviewModerationInput,
-  ReviewUpdateInput,
-  ReviewStatus,
+import {
+  API_ROUTES,
+  RECENT_REVIEW_DEFAULT_LIMIT,
+  type RecentReviewListData,
+  type ReviewCreateInput,
+  type ReviewModerationInput,
+  type ReviewUpdateInput,
+  type ReviewStatus,
 } from "@pixelmart/shared";
 
 import { getApiJwt } from "./auth-client";
@@ -155,6 +158,17 @@ export function getPublicReviewSummary(
   return publicRequest(
     apiBaseUrl,
     `/api/reviews/products/${encodeURIComponent(productId)}/summary`,
+  );
+}
+
+/** Public homepage feed of recent ACTIVE reviews on PUBLISHED products. No JWT is sent. */
+export function listRecentPublicReviews(
+  apiBaseUrl: string,
+  limit: number = RECENT_REVIEW_DEFAULT_LIMIT,
+): Promise<RecentReviewListData> {
+  return publicRequest<RecentReviewListData>(
+    apiBaseUrl,
+    `${API_ROUTES.REVIEWS.RECENT}${queryString({ limit })}`,
   );
 }
 

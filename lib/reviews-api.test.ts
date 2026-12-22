@@ -1,3 +1,8 @@
+import type {
+  PublicProductSummary,
+  RecentReviewListData,
+  RecentReviewView,
+} from "@pixelmart/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const getApiJwtMock = vi.hoisted(() => vi.fn(async () => "test-jwt"));
@@ -12,6 +17,7 @@ import {
   listAdminReviews,
   listBuyerReviews,
   listPublicProductReviews,
+  listRecentPublicReviews,
   removeAdminReview,
   updateReview,
   ReviewsApiError,
@@ -56,6 +62,91 @@ describe("reviews API", () => {
     expect(url).toBe(`${API_BASE}/api/reviews/products/${PRODUCT_ID}?page=1&limit=12`);
     expect(init).not.toHaveProperty("headers.Authorization");
     expect(getApiJwtMock).not.toHaveBeenCalled();
+  });
+
+  describe("recent public reviews", () => {
+    const product: PublicProductSummary = {
+      id: PRODUCT_ID,
+      categoryId: "507f1f77bcf86cd799439030",
+      name: "Pro Creator Bundle",
+      slug: "pro-creator-bundle",
+      shortDescription: "A creator bundle",
+      thumbnail: { url: "https://example.com/thumb.png", alt: "Bundle thumbnail" },
+      regularPrice: 49,
+      discountPrice: 39,
+      tags: ["bundle"],
+      fileType: "ZIP",
+      createdAt: "2026-01-01T00:00:00.000Z",
+    };
+
+    const recentReview: RecentReviewView = {
+      id: REVIEW_ID,
+      productId: PRODUCT_ID,
+      buyerName: "Ava Maker",
+      productName: "Pro Creator Bundle",
+      rating: 5,
+      comment: "Excellent digital product.",
+      status: "ACTIVE",
+      createdAt: "2026-01-03T00:00:00.000Z",
+      updatedAt: "2026-01-03T00:00:00.000Z",
+      product,
+    };
+
+    it("requests the exact recent endpoint with the default limit and no JWT", async () => {
+      const data: RecentReviewListData = { reviews: [], limit: 4 };
+      fetchMock.mockResolvedValue(jsonResponse({ success: true, data }));
+
+      const result = await listRecentPublicReviews(API_BASE);
+
+      const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+      expect(url).toBe(`${API_BASE}/api/reviews/recent?limit=4`);
+      expect(init.headers).toEqual({ Accept: "application/json" });
+      expect(init.cache).toBe("no-store");
+      expect(init).not.toHaveProperty("headers.Authorization");
+      expect(getApiJwtMock).not.toHaveBeenCalled();
+      expect(result).toEqual(data);
+    });
+
+    it("passes a custom limit through to the endpoint", async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ success: true, data: { reviews: [], limit: 2 } }));
+
+      const result = await listRecentPublicReviews(API_BASE, 2);
+
+      expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_BASE}/api/reviews/recent?limit=2`);
+      expect(result.limit).toBe(2);
+      expect(getApiJwtMock).not.toHaveBeenCalled();
+    });
+
+    it("returns the reviews and nested safe public product summary", async () => {
+      const data: RecentReviewListData = { reviews: [recentReview], limit: 4 };
+      fetchMock.mockResolvedValue(jsonResponse({ success: true, data }));
+
+      const result = await listRecentPublicReviews(API_BASE);
+
+      expect(result).toEqual(data);
+      expect(result.reviews[0]?.product).toEqual(product);
+      expect(result.reviews[0]?.product.thumbnail).toEqual({
+        url: "https://example.com/thumb.png",
+        alt: "Bundle thumbnail",
+      });
+      const serialized = JSON.stringify(result);
+      expect(serialized).not.toContain("storageKey");
+      expect(serialized).not.toContain("digitalFile");
+      expect(serialized).not.toContain("sellerId");
+      expect(serialized).not.toContain("buyerId");
+    });
+
+    it("surfaces API errors with the existing error convention", async () => {
+      fetchMock.mockResolvedValue(
+        jsonResponse({ error: { code: "VALIDATION_ERROR", message: "Invalid limit." } }, 400),
+      );
+
+      const error = await listRecentPublicReviews(API_BASE).catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(ReviewsApiError);
+      expect(error).toMatchObject({ status: 400, code: "VALIDATION_ERROR" });
+      expect(friendlyReviewsError(error)).toBe("Check the review fields and try again.");
+    });
   });
 
   it("creates a Buyer review with only review content and Bearer authentication", async () => {

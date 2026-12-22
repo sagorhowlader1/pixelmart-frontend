@@ -34,6 +34,9 @@ export const API_ROUTES = {
   PAYMENTS: {
     STRIPE_WEBHOOK: "/api/payments/stripe/webhook",
   },
+  REVIEWS: {
+    RECENT: "/api/reviews/recent",
+  },
   PRODUCTS: {
     LIST: "/api/products",
     CREATE: "/api/products",
@@ -46,6 +49,11 @@ export const API_ROUTES = {
     BY_ID: "/api/admin/products/:id",
     APPROVE: "/api/admin/products/:id/approve",
     REJECT: "/api/admin/products/:id/reject",
+  },
+  DASHBOARD: {
+    ADMIN_STATS: "/api/admin/dashboard/stats",
+    SELLER_STATS: "/api/dashboard/seller/stats",
+    BUYER_STATS: "/api/dashboard/buyer/stats",
   },
 } as const;
 

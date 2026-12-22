@@ -28,7 +28,7 @@ export function DashboardRedirect(): React.JSX.Element {
     }
 
     if (role === "admin") {
-      router.replace("/admin/seller-applications");
+      router.replace("/dashboard/admin/reviews");
       return;
     }
 
