@@ -2,18 +2,78 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
+import type { BuyerStats } from "@pixelmart/shared";
 import { DEFAULT_USER_ROLE, isUserRole, USER_ROLE_LABELS } from "@pixelmart/shared";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  BuyerDashboardStats,
+  BuyerStatsEmpty,
+  BuyerStatsError,
+  BuyerStatsNoData,
+  BuyerStatsSkeleton,
+} from "@/components/dashboard/buyer-dashboard-stats";
+import { friendlyDashboardStatsError, getBuyerStats } from "@/lib/dashboard-stats-api";
+import { getWebApiBaseUrl } from "@/lib/env.browser";
 import { authClient } from "@/lib/auth-client";
+
+function isEmptyStats(stats: BuyerStats): boolean {
+  return stats.totalOrders === 0 && stats.totalReviews === 0;
+}
 
 export function BuyerDashboard(): React.JSX.Element {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+  const [stats, setStats] = useState<BuyerStats | null>(null);
+  const [statsError, setStatsError] = useState<string | null>(null);
+  const [isLoadingStats, setIsLoadingStats] = useState(true);
+
+  const isBuyer = session?.user.role === "buyer";
+  const runStatsRequest = useCallback(async (signal?: AbortSignal): Promise<void> => {
+    setIsLoadingStats(true);
+    setStatsError(null);
+
+    try {
+      const data = await getBuyerStats(getWebApiBaseUrl(), { signal });
+      if (signal?.aborted) {
+        return;
+      }
+      setStats(data);
+    } catch (err) {
+      if (signal?.aborted) {
+        return;
+      }
+      setStatsError(friendlyDashboardStatsError(err));
+    } finally {
+      if (!signal?.aborted) {
+        setIsLoadingStats(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isPending || !session || !isBuyer) {
+      return;
+    }
+
+    const controller = new AbortController();
+    void runStatsRequest(controller.signal);
+
+    return () => {
+      controller.abort();
+    };
+  }, [isPending, session, isBuyer, runStatsRequest]);
+
+  const handleRetry = useCallback((): void => {
+    if (isPending || !session || !isBuyer) {
+      return;
+    }
+    void runStatsRequest();
+  }, [isPending, session, isBuyer, runStatsRequest]);
 
   useEffect(() => {
     if (isPending) {
@@ -43,9 +103,9 @@ export function BuyerDashboard(): React.JSX.Element {
   }
 
   const user = session.user;
-  const role = isUserRole(user.role) ? user.role : DEFAULT_USER_ROLE;
+  const userRole = isUserRole(user.role) ? user.role : DEFAULT_USER_ROLE;
 
-  if (role !== "buyer") {
+  if (userRole !== "buyer") {
     return (
       <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6" role="status" aria-live="polite">
         <p className="text-center text-sm text-muted-foreground">Redirecting...</p>
@@ -54,7 +114,7 @@ export function BuyerDashboard(): React.JSX.Element {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:py-24">
+    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">
@@ -64,14 +124,30 @@ export function BuyerDashboard(): React.JSX.Element {
             Welcome back, {user.name}
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            Your PixelMart buyer account is active. Marketplace features will appear here in future
-            phases.
+            Your PixelMart buyer account is active. Review your activity below.
           </p>
         </div>
-        <Badge>{USER_ROLE_LABELS[role]}</Badge>
+        <Badge>{USER_ROLE_LABELS[userRole]}</Badge>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <section aria-label="Buyer statistics">
+        {isLoadingStats ? (
+          <BuyerStatsSkeleton />
+        ) : statsError ? (
+          <BuyerStatsError message={statsError} onRetry={handleRetry} />
+        ) : !stats ? (
+          <BuyerStatsNoData onRetry={handleRetry} />
+        ) : isEmptyStats(stats) ? (
+          <div className="space-y-4">
+            <BuyerDashboardStats stats={stats} />
+            <BuyerStatsEmpty stats={stats} />
+          </div>
+        ) : (
+          <BuyerDashboardStats stats={stats} />
+        )}
+      </section>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="border-b">
             <CardTitle className="text-xl">Account overview</CardTitle>
@@ -95,7 +171,7 @@ export function BuyerDashboard(): React.JSX.Element {
                 <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   Role
                 </dt>
-                <dd className="mt-1 text-sm font-semibold">{USER_ROLE_LABELS[role]}</dd>
+                <dd className="mt-1 text-sm font-semibold">{USER_ROLE_LABELS[userRole]}</dd>
               </div>
               <div className="rounded-md border bg-muted/30 p-4">
                 <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">

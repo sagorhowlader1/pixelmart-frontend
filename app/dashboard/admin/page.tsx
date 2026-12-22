@@ -2,41 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { API_ROUTES } from "@pixelmart/shared";
+import type { AdminStats } from "@pixelmart/shared";
 
-import { getApiJwt } from "@/lib/auth-client";
+import { getAdminStats, friendlyDashboardStatsError } from "@/lib/dashboard-stats-api";
 import { getWebApiBaseUrl } from "@/lib/env.browser";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-
-interface StatusCount {
-  status: string;
-  count: number;
-}
-
-interface ReviewStats {
-  totalActive: number;
-  totalRemoved: number;
-  averageRating: number | null;
-}
-
-interface AdminStats {
-  totalUsers: number;
-  totalSellers: number;
-  pendingSellerApplications: number;
-  productsByStatus: StatusCount[];
-  ordersByStatus: StatusCount[];
-  totalRevenue: number;
-  reviewStats: ReviewStats;
-}
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface StatCardProps {
   title: string;
@@ -70,9 +43,7 @@ function ListItem({ label, value, status }: ListItemProps) {
   return (
     <div className="flex items-center justify-between py-2 border-b last:border-b-0">
       <div className="flex items-center gap-2">
-        {status && (
-          <span className="text-xs font-medium">{status}</span>
-        )}
+        {status && <span className="text-xs font-medium">{status}</span>}
         <span className="text-sm font-medium">{label}</span>
       </div>
       <span className="text-sm font-semibold">{value}</span>
@@ -137,10 +108,12 @@ function AdminDashboardContent({ stats }: AdminDashboardProps) {
           <CardContent>
             <div className="space-y-0">
               {productsByStatus.length > 0 ? (
-                productsByStatus.map((item: StatusCount) => (
+                productsByStatus.map((item) => (
                   <ListItem
                     key={item.status}
-                    label={item.status.replace(/_/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase())}
+                    label={item.status
+                      .replace(/_/g, " ")
+                      .replace(/\b\w/g, (c: string) => c.toUpperCase())}
                     value={item.count}
                   />
                 ))
@@ -161,10 +134,12 @@ function AdminDashboardContent({ stats }: AdminDashboardProps) {
           <CardContent>
             <div className="space-y-0">
               {ordersByStatus.length > 0 ? (
-                ordersByStatus.map((item: StatusCount) => (
+                ordersByStatus.map((item) => (
                   <ListItem
                     key={item.status}
-                    label={item.status.replace(/_/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase())}
+                    label={item.status
+                      .replace(/_/g, " ")
+                      .replace(/\b\w/g, (c: string) => c.toUpperCase())}
                     value={item.count}
                   />
                 ))
@@ -199,9 +174,7 @@ function AdminDashboardContent({ stats }: AdminDashboardProps) {
             <StatCard
               title="Average Rating"
               value={
-                reviewStats.averageRating !== null
-                  ? reviewStats.averageRating.toFixed(1)
-                  : "—"
+                reviewStats.averageRating !== null ? reviewStats.averageRating.toFixed(1) : "—"
               }
               subtitle="Out of 5"
             />
@@ -221,39 +194,10 @@ export default function AdminDashboardPage(): React.JSX.Element {
     setIsLoading(true);
     setError(null);
     try {
-      const token = await getApiJwt();
-      const response = await fetch(
-        `${getWebApiBaseUrl()}${API_ROUTES.DASHBOARD.ADMIN_STATS}`,
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          cache: "no-store",
-        },
-      );
-
-      if (!response.ok) {
-        throw new Error(`Server responded with status ${response.status}`);
-      }
-
-      const payload = (await response.json()) as {
-        success: boolean;
-        data?: AdminStats;
-        error?: { code?: string; message?: string };
-      };
-
-      if (!payload.success || !payload.data) {
-        throw new Error(
-          payload.error?.message ?? "Failed to load dashboard statistics.",
-        );
-      }
-
-      setStats(payload.data);
+      const stats = await getAdminStats(getWebApiBaseUrl());
+      setStats(stats);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "An unexpected error occurred.",
-      );
+      setError(friendlyDashboardStatsError(err));
     } finally {
       setIsLoading(false);
     }
@@ -269,9 +213,7 @@ export default function AdminDashboardPage(): React.JSX.Element {
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="flex flex-col items-center justify-center text-center">
           <div className="h-8 w-8 animate-spin rounded-full border-b-3 border-primary" />
-          <p className="mt-4 text-sm text-muted-foreground">
-            Loading dashboard statistics…
-          </p>
+          <p className="mt-4 text-sm text-muted-foreground">Loading dashboard statistics…</p>
         </div>
       </div>
     );
@@ -286,10 +228,7 @@ export default function AdminDashboardPage(): React.JSX.Element {
             <CardDescription>{error}</CardDescription>
           </CardHeader>
           <CardContent>
-            <Button
-              onClick={fetchStats}
-              className="w-full sm:w-auto"
-            >
+            <Button onClick={fetchStats} className="w-full sm:w-auto">
               Try Again
             </Button>
           </CardContent>
@@ -304,9 +243,7 @@ export default function AdminDashboardPage(): React.JSX.Element {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg font-semibold">No Data Available</CardTitle>
-            <CardDescription>
-              Dashboard statistics could not be retrieved.
-            </CardDescription>
+            <CardDescription>Dashboard statistics could not be retrieved.</CardDescription>
           </CardHeader>
           <CardContent>
             <Button onClick={fetchStats} className="w-full sm:w-auto">

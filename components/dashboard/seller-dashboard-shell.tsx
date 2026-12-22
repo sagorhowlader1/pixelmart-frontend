@@ -10,6 +10,7 @@ import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 const sellerNavigation = [
+  { label: "Overview", href: "/dashboard/seller" },
   { label: "Product Management", href: "/dashboard/seller/products" },
   { label: "Customer Reviews", href: "/dashboard/seller/reviews" },
 ];
