@@ -1,3 +1,4 @@
+import { AiRecommendations } from "@/components/home/ai-recommendations";
 import { RecentReviews } from "@/components/home/recent-reviews";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -164,6 +165,8 @@ export default function HomePage(): React.JSX.Element {
       </section>
 
       <RecentReviews apiBaseUrl={getWebApiBaseUrl()} />
+
+      <AiRecommendations apiBaseUrl={getWebApiBaseUrl()} />
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="rounded-2xl bg-gradient-to-br from-electric to-sky-500 px-6 py-12 text-center text-white sm:px-12">
