@@ -72,9 +72,19 @@ export function validateReviewFormSubmission(
 export function ReviewList({
   reviews,
   emptyMessage = "No reviews yet.",
+  replyDraft,
+  onSubmitReply,
+  onEditReply,
+  submittingReviewId,
+  replyError,
 }: {
   reviews: ReviewApiRecord[];
   emptyMessage?: string;
+  replyDraft?: (reviewId: string) => string;
+  onSubmitReply?: (reviewId: string, text: string) => void;
+  onEditReply?: (reviewId: string, currentText: string) => void;
+  submittingReviewId?: string | null;
+  replyError?: string | null;
 }): React.JSX.Element {
   if (reviews.length === 0) {
     return (
@@ -108,11 +118,117 @@ export function ReviewList({
               <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-foreground">
                 {review.comment}
               </p>
+              {review.sellerReply ? (
+                <div className="mt-4 rounded-md border bg-muted/40 p-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Seller Response
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-foreground">
+                    {review.sellerReply.text}
+                  </p>
+                </div>
+              ) : null}
+              {onSubmitReply || onEditReply ? (
+                <SellerReplyForm
+                  review={review}
+                  draft={replyDraft?.(review.id) ?? ""}
+                  onSubmit={onSubmitReply}
+                  onEdit={onEditReply}
+                  isSubmitting={submittingReviewId === review.id}
+                  error={replyError ?? null}
+                />
+              ) : null}
             </CardContent>
           </Card>
         </li>
       ))}
     </ul>
+  );
+}
+
+function SellerReplyForm({
+  review,
+  draft,
+  onSubmit,
+  onEdit,
+  isSubmitting,
+  error,
+}: {
+  review: ReviewApiRecord;
+  draft: string;
+  onSubmit?: (reviewId: string, text: string) => void;
+  onEdit?: (reviewId: string, currentText: string) => void;
+  isSubmitting?: boolean;
+  error?: string | null;
+}): React.JSX.Element {
+  const [text, setText] = useState(draft);
+  const [fieldError, setFieldError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setText(draft);
+  }, [draft]);
+
+  function submit(): void {
+    if (isSubmitting) {
+      return;
+    }
+    const trimmed = text.trim();
+    if (trimmed.length === 0) {
+      setFieldError("Reply text is required.");
+      return;
+    }
+    if (trimmed.length > 500) {
+      setFieldError("Reply text must be at most 500 characters.");
+      return;
+    }
+    setFieldError(null);
+    if (review.sellerReply && onEdit) {
+      onEdit(review.id, trimmed);
+    } else if (onSubmit) {
+      onSubmit(review.id, trimmed);
+    }
+  }
+
+  const hasReply = Boolean(review.sellerReply);
+
+  return (
+    <div className="mt-4 space-y-2">
+      <label className="text-sm font-medium" htmlFor={`reply-${review.id}`}>
+        {hasReply ? "Edit your reply" : "Reply to this review"}
+      </label>
+      <textarea
+        id={`reply-${review.id}`}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        maxLength={500}
+        rows={3}
+        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+        disabled={isSubmitting}
+      />
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">{text.length}/500</p>
+        <div className="flex items-center gap-3">
+          {fieldError ? (
+            <p role="alert" className="text-xs text-destructive">
+              {fieldError}
+            </p>
+          ) : null}
+          {error ? (
+            <p role="alert" className="text-xs text-destructive">
+              {error}
+            </p>
+          ) : null}
+          <button
+            type="button"
+            onClick={submit}
+            disabled={isSubmitting}
+            className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+          >
+            {isSubmitting ? "Submitting…" : hasReply ? "Update reply" : "Submit reply"}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 

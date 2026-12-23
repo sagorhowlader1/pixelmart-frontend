@@ -360,6 +360,134 @@ export interface SellerDashboardOverviewProps {
   stats: SellerStats;
 }
 
+interface MonthlySalesChartProps {
+  monthlySales: SellerStats["monthlySales"];
+}
+
+function MonthlySalesChart({ monthlySales }: MonthlySalesChartProps): React.JSX.Element {
+  if (monthlySales.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg font-semibold">Monthly sales and earnings</CardTitle>
+          <CardDescription>
+            Gross sales, platform commission, and net earnings per eligible (paid and completed)
+            month.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p role="status" className="text-sm text-muted-foreground">
+            No monthly sales data yet. Your chart will appear here once you have completed, paid
+            orders.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const maxGross = Math.max(...monthlySales.map((row) => row.grossSales), 1);
+  const chartHeight = 200;
+  const barGroupWidth = 48;
+  const gap = 16;
+  const chartWidth = monthlySales.length * barGroupWidth + gap;
+  const barWidth = 16;
+  const netBarWidth = 16;
+  const netOffset = barWidth + 4;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg font-semibold">Monthly sales and earnings</CardTitle>
+        <CardDescription>
+          Gross sales, platform commission (10%), and net earnings (90%) per month.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="overflow-x-auto pb-2">
+          <svg
+            role="img"
+            aria-label="Monthly gross sales and net earnings chart"
+            viewBox={`0 0 ${chartWidth} ${chartHeight + 28}`}
+            className="min-w-[320px]"
+          >
+            {/* baseline */}
+            <line
+              x1={0}
+              y1={chartHeight}
+              x2={chartWidth}
+              y2={chartHeight}
+              className="stroke-muted-foreground/30"
+              strokeWidth={1}
+            />
+            {monthlySales.map((row, index) => {
+              const groupX = index * barGroupWidth + gap;
+              const grossHeight = (row.grossSales / maxGross) * (chartHeight - 8);
+              const netHeight = (row.netEarnings / maxGross) * (chartHeight - 8);
+              const grossY = chartHeight - grossHeight;
+              const netY = chartHeight - netHeight;
+              return (
+                <g key={row.month}>
+                  <rect
+                    x={groupX}
+                    y={grossY}
+                    width={barWidth}
+                    height={grossHeight}
+                    rx={2}
+                    className="fill-primary"
+                  >
+                    <title>{`${row.month}: Gross sales ${row.grossSales.toFixed(2)}`}</title>
+                  </rect>
+                  <rect
+                    x={groupX + netOffset}
+                    y={netY}
+                    width={netBarWidth}
+                    height={netHeight}
+                    rx={2}
+                    className="fill-emerald-600"
+                  >
+                    <title>{`${row.month}: Net earnings ${row.netEarnings.toFixed(2)}`}</title>
+                  </rect>
+                  <text
+                    x={groupX + barGroupWidth / 2}
+                    y={chartHeight + 14}
+                    textAnchor="middle"
+                    className="fill-muted-foreground text-[10px]"
+                  >
+                    {row.month}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded-sm bg-primary" aria-hidden="true" /> Gross sales
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded-sm bg-emerald-600" aria-hidden="true" /> Net earnings
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded-sm bg-muted-foreground/30" aria-hidden="true" />{" "}
+            Commission = gross − net (10%)
+          </span>
+        </div>
+        <ul className="mt-3 space-y-1 text-xs">
+          {monthlySales.map((row) => (
+            <li key={row.month} className="flex justify-between gap-4">
+              <span className="font-medium">{row.month}</span>
+              <span className="text-muted-foreground">
+                Gross {row.grossSales.toFixed(2)} · Commission {row.platformCommission.toFixed(2)} ·
+                Net {row.netEarnings.toFixed(2)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function SellerDashboardOverview({
   stats,
 }: SellerDashboardOverviewProps): React.JSX.Element {
@@ -379,6 +507,8 @@ export function SellerDashboardOverview({
       </div>
 
       <SellerStatsKpis stats={stats} />
+
+      <MonthlySalesChart monthlySales={stats.monthlySales} />
 
       <SellerReviewStats reviewStats={stats.reviewStats} />
     </div>

@@ -20,6 +20,20 @@ const stats: SellerStats = {
   totalOrders: 3,
   completedOrders: 2,
   salesRevenue: 5000,
+  monthlySales: [
+    {
+      month: "2026-01",
+      grossSales: 3000,
+      platformCommission: 300,
+      netEarnings: 2700,
+    },
+    {
+      month: "2026-02",
+      grossSales: 2000,
+      platformCommission: 200,
+      netEarnings: 1800,
+    },
+  ],
   reviewStats: { totalActive: 3, totalRemoved: 1, averageRating: 4.5 },
 };
 
@@ -32,6 +46,7 @@ const emptyStats: SellerStats = {
   totalOrders: 0,
   completedOrders: 0,
   salesRevenue: 0,
+  monthlySales: [],
   reviewStats: { totalActive: 0, totalRemoved: 0, averageRating: null },
 };
 
@@ -85,6 +100,27 @@ describe("SellerDashboardOverview", () => {
   it("renders a dash for a null average rating", () => {
     const html = renderOverview(emptyStats);
     expect(html).toContain("—");
+  });
+
+  it("renders the monthly sales and earnings chart with gross, commission, and net", () => {
+    const html = renderOverview(stats);
+
+    expect(html).toContain("Monthly sales and earnings");
+    expect(html).toContain("Gross sales");
+    expect(html).toContain("Net earnings");
+    expect(html).toContain("Commission = gross − net (10%)");
+    // Month labels and per-row breakdown
+    expect(html).toContain("2026-01");
+    expect(html).toContain("2026-02");
+    expect(html).toContain("Gross 3000.00 · Commission 300.00 · Net 2700.00");
+    expect(html).toContain("Gross 2000.00 · Commission 200.00 · Net 1800.00");
+    // SVG chart present
+    expect(html).toContain('aria-label="Monthly gross sales and net earnings chart"');
+  });
+
+  it("renders an empty monthly sales message when there is no data", () => {
+    const html = renderOverview(emptyStats);
+    expect(html).toContain("No monthly sales data yet");
   });
 });
 

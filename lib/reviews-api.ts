@@ -10,6 +10,12 @@ import {
 
 import { getApiJwt } from "./auth-client";
 
+export interface SellerReply {
+  text: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ReviewApiRecord {
   id: string;
   productId: string;
@@ -20,6 +26,7 @@ export interface ReviewApiRecord {
   status: ReviewStatus;
   moderationReason?: string | null;
   moderatedAt?: string | null;
+  sellerReply?: SellerReply | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -232,6 +239,17 @@ export function removeAdminReview(
   );
 }
 
+export function upsertSellerReviewReply(
+  apiBaseUrl: string,
+  reviewId: string,
+  data: { text: string },
+): Promise<{ review: ReviewApiRecord }> {
+  return authenticatedRequest(apiBaseUrl, `/api/reviews/${encodeURIComponent(reviewId)}/reply`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
 export function friendlyReviewsError(error: unknown): string {
   if (error instanceof ReviewsApiError) {
     const messages: Record<string, string> = {
@@ -244,6 +262,7 @@ export function friendlyReviewsError(error: unknown): string {
       REVIEW_NOT_FOUND: "That review could not be found.",
       REVIEW_REMOVED: "Removed reviews cannot be changed.",
       REVIEW_ALREADY_REMOVED: "This review is already removed.",
+      REVIEW_REPLY_CONFLICT: "This reply could not be updated. Please try again.",
       PRODUCT_NOT_FOUND: "That product could not be found.",
       INVALID_ID: "That review or product ID is invalid.",
       VALIDATION_ERROR: "Check the review fields and try again.",

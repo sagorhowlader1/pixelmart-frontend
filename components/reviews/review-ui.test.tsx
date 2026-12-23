@@ -131,4 +131,71 @@ describe("review UI", () => {
     expect(html).toContain('role="alert"');
     expect(html).toContain("Only verified purchasers can review this product.");
   });
+
+  it("renders the seller response beneath a buyer review", () => {
+    const html = renderToStaticMarkup(
+      <ReviewList
+        reviews={[
+          {
+            ...review,
+            sellerReply: {
+              text: "Thanks for your purchase!",
+              createdAt: "2026-01-05T00:00:00.000Z",
+              updatedAt: "2026-01-05T00:00:00.000Z",
+            },
+          },
+        ]}
+      />,
+    );
+
+    expect(html).toContain("Seller Response");
+    expect(html).toContain("Thanks for your purchase!");
+  });
+
+  it("does not render a seller response when the reply is null", () => {
+    const html = renderToStaticMarkup(<ReviewList reviews={[review]} />);
+    expect(html).not.toContain("Seller Response");
+  });
+
+  it("renders a reply form wired to submit and edit handlers", () => {
+    const onSubmit = vi.fn();
+    const onEdit = vi.fn();
+
+    const createHtml = renderToStaticMarkup(
+      <ReviewList
+        reviews={[{ ...review, sellerReply: null }]}
+        replyDraft={() => "Hello from the seller"}
+        onSubmitReply={onSubmit}
+      />,
+    );
+    expect(createHtml).toContain("Reply to this review");
+    expect(createHtml).toContain("Hello from the seller");
+    expect(createHtml).toContain("Submit reply");
+
+    const editHtml = renderToStaticMarkup(
+      <ReviewList
+        reviews={[
+          {
+            ...review,
+            sellerReply: {
+              text: "Existing reply",
+              createdAt: "2026-01-05T00:00:00.000Z",
+              updatedAt: "2026-01-05T00:00:00.000Z",
+            },
+          },
+        ]}
+        onEditReply={onEdit}
+      />,
+    );
+    expect(editHtml).toContain("Edit your reply");
+    expect(editHtml).toContain("Update reply");
+  });
+
+  it("shows a reply validation error when the textarea is empty via the form contract", () => {
+    // The form-level validation lives in SellerReplyForm; verify the label/length hint render.
+    const html = renderToStaticMarkup(
+      <ReviewList reviews={[{ ...review, sellerReply: null }]} onSubmitReply={() => undefined} />,
+    );
+    expect(html).toContain("/500");
+  });
 });

@@ -496,7 +496,7 @@ export function ProductReviewDetailPanel({
                     type="button"
                     variant="destructive"
                     onClick={onRequestReject}
-                    disabled={isActing}
+                    disabled={isActing || rejectReason.trim() === ""}
                   >
                     Reject product
                   </Button>

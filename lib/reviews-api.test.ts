@@ -20,6 +20,7 @@ import {
   listRecentPublicReviews,
   removeAdminReview,
   updateReview,
+  upsertSellerReviewReply,
   ReviewsApiError,
   friendlyReviewsError,
 } from "./reviews-api";
@@ -333,5 +334,51 @@ describe("reviews API", () => {
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe(`${API_BASE}/api/reviews/${REVIEW_ID}`);
     expect(init.method).toBe("DELETE");
+  });
+
+  it("submits a seller reply via PUT and returns the updated review", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({
+        success: true,
+        data: {
+          review: {
+            id: REVIEW_ID,
+            productId: PRODUCT_ID,
+            buyerName: "Ava Maker",
+            productName: "Pro Creator Bundle",
+            rating: 5,
+            comment: "Excellent digital product.",
+            status: "ACTIVE",
+            sellerReply: {
+              text: "Thanks for your purchase!",
+              createdAt: "2026-01-05T00:00:00.000Z",
+              updatedAt: "2026-01-05T00:00:00.000Z",
+            },
+            createdAt: "2026-01-03T00:00:00.000Z",
+            updatedAt: "2026-01-05T00:00:00.000Z",
+          },
+        },
+      }),
+    );
+
+    const result = await upsertSellerReviewReply(API_BASE, REVIEW_ID, {
+      text: "Thanks for your purchase!",
+    });
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(`${API_BASE}/api/reviews/${REVIEW_ID}/reply`);
+    expect(init.method).toBe("PUT");
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer test-jwt");
+    expect(init.body).toBe(JSON.stringify({ text: "Thanks for your purchase!" }));
+    expect(result.review.sellerReply?.text).toBe("Thanks for your purchase!");
+  });
+
+  it("maps reply errors through friendlyReviewsError", () => {
+    expect(friendlyReviewsError(new ReviewsApiError(403, "FORBIDDEN", "not owner"))).toBe(
+      "You do not have permission to manage reviews.",
+    );
+    expect(
+      friendlyReviewsError(new ReviewsApiError(409, "REVIEW_REPLY_CONFLICT", "conflict")),
+    ).toBe("This reply could not be updated. Please try again.");
   });
 });

@@ -10,6 +10,9 @@ import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 const adminNavigation = [
+  { label: "Orders", href: "/admin/orders" },
+  { label: "Payments", href: "/admin/payments" },
+  { label: "User management", href: "/dashboard/admin/users" },
   { label: "Review Moderation", href: "/dashboard/admin/reviews" },
 ];
 

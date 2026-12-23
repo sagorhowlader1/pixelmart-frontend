@@ -1,9 +1,61 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import type { AdminProductSummary, AdminProductView } from "@pixelmart/shared";
 
 import { PendingProductListPanel, ProductReviewDetailPanel } from "./product-review-content";
+
+let container: HTMLDivElement | null = null;
+let root: Root | null = null;
+
+function renderDetailInteractive(
+  overrides: Partial<React.ComponentProps<typeof ProductReviewDetailPanel>> = {},
+): HTMLElement {
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+  act(() => {
+    root?.render(
+      <ProductReviewDetailPanel
+        product={detail}
+        isLoading={false}
+        error={null}
+        isActing={false}
+        rejectReason=""
+        actionError={null}
+        onRejectReasonChange={() => undefined}
+        onRequestApprove={() => undefined}
+        onRequestReject={() => undefined}
+        onRetry={() => undefined}
+        {...overrides}
+      />,
+    );
+  });
+  return container;
+}
+
+function getRejectButton(element: HTMLElement): HTMLButtonElement | null {
+  const buttons = Array.from(element.querySelectorAll("button"));
+  const reject = buttons.find(
+    (button) =>
+      button.getAttribute("type") === "button" && button.textContent?.trim() === "Reject product",
+  );
+  return (reject as HTMLButtonElement | undefined) ?? null;
+}
+
+afterEach(() => {
+  if (root) {
+    act(() => root?.unmount());
+    root = null;
+  }
+  if (container) {
+    container.remove();
+    container = null;
+  }
+});
 
 const summary: AdminProductSummary = {
   id: "507f1f77bcf86cd799439011",
@@ -202,5 +254,31 @@ describe("ProductReviewDetailPanel", () => {
     expect(html).toContain("Enter a rejection reason.");
     expect(html).toContain("Saving...");
     expect(html).toMatch(/<button[^>]*disabled[^>]*>Saving\.\.\.<\/button>/);
+  });
+});
+
+describe("ProductReviewDetailPanel reject button disabled state", () => {
+  it("disables the Reject product button when the rejection reason is empty", () => {
+    const element = renderDetailInteractive({ rejectReason: "" });
+
+    const reject = getRejectButton(element);
+    expect(reject).not.toBeNull();
+    expect(reject?.disabled).toBe(true);
+  });
+
+  it("disables the Reject product button when the rejection reason is whitespace-only", () => {
+    const element = renderDetailInteractive({ rejectReason: "   \t  " });
+
+    const reject = getRejectButton(element);
+    expect(reject).not.toBeNull();
+    expect(reject?.disabled).toBe(true);
+  });
+
+  it("enables the Reject product button when a non-blank rejection reason is present", () => {
+    const element = renderDetailInteractive({ rejectReason: "Missing license information." });
+
+    const reject = getRejectButton(element);
+    expect(reject).not.toBeNull();
+    expect(reject?.disabled).toBe(false);
   });
 });
