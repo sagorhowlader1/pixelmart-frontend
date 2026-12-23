@@ -22,17 +22,17 @@ export default async function RegisterPage({
   const callbackUrl = resolveSafeCallbackUrl(requested, getWebAuthBaseUrl(), "/dashboard");
 
   return (
-    <div className="relative isolate overflow-hidden bg-navy py-16 sm:py-24">
+    <div className="relative isolate overflow-hidden bg-background py-16 sm:py-24">
       <div className="grid-backdrop absolute inset-0 opacity-30" aria-hidden="true" />
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <div className="space-y-5 text-white">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-electric">
+        <div className="space-y-5 text-foreground">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">
             Get started
           </p>
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
             Join the next wave of <span className="text-gradient">digital makers.</span>
           </h1>
-          <p className="max-w-md text-base leading-7 text-slate-300">
+          <p className="max-w-md text-base leading-7 text-muted-foreground">
             Create your account in a minute. Every new PixelMart account starts as a Buyer, with
             seller tools coming in a later phase.
           </p>

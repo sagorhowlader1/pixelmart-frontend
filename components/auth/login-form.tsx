@@ -87,20 +87,20 @@ export function LoginForm({ callbackUrl, googleEnabled }: LoginFormProps): React
   }
 
   return (
-    <Card className="border-white/10 bg-charcoal/80 text-white shadow-2xl backdrop-blur">
+    <Card className="border-border bg-card text-card-foreground shadow-xl">
       <CardHeader className="space-y-2">
         <CardDescription className="text-xs font-semibold uppercase tracking-[0.2em] text-electric">
           Welcome back
         </CardDescription>
-        <CardTitle className="text-2xl text-white">Sign in to PixelMart</CardTitle>
-        <CardDescription className="text-slate-400">
+<CardTitle className="text-2xl text-foreground">Sign in to PixelMart</CardTitle>
+            <CardDescription className="text-muted-foreground">
           Continue to your profile and saved marketplace activity.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         <form onSubmit={(event) => void handleSubmit(event)} noValidate className="space-y-4">
           <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium text-slate-200">
+            <label htmlFor="email" className="text-sm font-medium text-foreground">
               Email address
             </label>
             <Input
@@ -114,7 +114,7 @@ export function LoginForm({ callbackUrl, googleEnabled }: LoginFormProps): React
               disabled={isLoading}
               aria-invalid={Boolean(fieldErrors.email)}
               aria-describedby={fieldErrors.email ? "email-error" : undefined}
-              className="border-white/15 bg-white/5 text-white placeholder:text-slate-500"
+              className="border-input bg-background text-foreground placeholder:text-muted-foreground"
             />
             {fieldErrors.email ? (
               <p id="email-error" role="alert" className="text-xs font-medium text-red-300">
@@ -150,7 +150,7 @@ export function LoginForm({ callbackUrl, googleEnabled }: LoginFormProps): React
 
         {googleEnabled ? (
           <>
-            <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-slate-500">
+            <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground">
               <span className="h-px flex-1 bg-white/10" />
               or
               <span className="h-px flex-1 bg-white/10" />
@@ -158,7 +158,7 @@ export function LoginForm({ callbackUrl, googleEnabled }: LoginFormProps): React
             <Button
               type="button"
               variant="outline"
-              className="w-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              className="w-full border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground"
               onClick={() => void handleGoogle()}
               disabled={isLoading}
             >
@@ -166,14 +166,14 @@ export function LoginForm({ callbackUrl, googleEnabled }: LoginFormProps): React
             </Button>
           </>
         ) : (
-          <p className="rounded-md border border-white/10 bg-white/5 p-3 text-xs leading-5 text-slate-400">
+          <p className="rounded-md border border-border bg-muted p-3 text-xs leading-5 text-muted-foreground">
             Google sign-in is not configured here. Use email and password instead.
           </p>
         )}
 
-        <p className="text-center text-sm text-slate-400">
+        <p className="text-center text-sm text-muted-foreground">
           New to PixelMart?{" "}
-          <Link href="/register" className="font-semibold text-electric hover:underline">
+          <Link href="/register" className="font-semibold text-primary hover:underline">
             Create an account
           </Link>
         </p>

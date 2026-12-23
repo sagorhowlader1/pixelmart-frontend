@@ -30,7 +30,8 @@ export function RecommendationCard({
     <li>
       <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-300">
         <div className="aspect-[4/3] w-full overflow-hidden bg-muted/40 relative">
-          <img
+            {/* eslint-disable-next-line @next/next/no-img-element -- remote product thumbnail URLs (e.g. ImgBB) can use arbitrary hosts. */}
+            <img
             src={product.thumbnail.url}
             alt={product.thumbnail.alt?.trim() || `${product.name} thumbnail`}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"

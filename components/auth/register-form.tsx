@@ -98,13 +98,13 @@ export function RegisterForm({ callbackUrl, googleEnabled }: RegisterFormProps):
   }
 
   return (
-    <Card className="border-white/10 bg-charcoal/80 text-white shadow-2xl backdrop-blur">
+    <Card className="border-border bg-card text-card-foreground shadow-xl">
       <CardHeader className="space-y-2">
         <CardDescription className="text-xs font-semibold uppercase tracking-[0.2em] text-electric">
           Join PixelMart
         </CardDescription>
-        <CardTitle className="text-2xl text-white">Create your account</CardTitle>
-        <CardDescription className="text-slate-400">
+<CardTitle className="text-2xl text-foreground">Create your account</CardTitle>
+            <CardDescription className="text-muted-foreground">
           New accounts start with the Buyer role. Sellers and admins are assigned later.
         </CardDescription>
       </CardHeader>
@@ -112,7 +112,7 @@ export function RegisterForm({ callbackUrl, googleEnabled }: RegisterFormProps):
         <form onSubmit={(event) => void handleSubmit(event)} noValidate className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <label htmlFor="name" className="text-sm font-medium text-slate-200">
+              <label htmlFor="name" className="text-sm font-medium text-foreground">
                 Full name
               </label>
               <Input
@@ -125,7 +125,7 @@ export function RegisterForm({ callbackUrl, googleEnabled }: RegisterFormProps):
                 disabled={isLoading}
                 aria-invalid={Boolean(fieldErrors.name)}
                 aria-describedby={fieldErrors.name ? "name-error" : undefined}
-                className="border-white/15 bg-white/5 text-white placeholder:text-slate-500"
+                className="border-input bg-background text-foreground placeholder:text-muted-foreground"
               />
               {fieldErrors.name ? (
                 <p id="name-error" role="alert" className="text-xs font-medium text-red-300">
@@ -135,7 +135,7 @@ export function RegisterForm({ callbackUrl, googleEnabled }: RegisterFormProps):
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="email" className="text-sm font-medium text-slate-200">
+              <label htmlFor="email" className="text-sm font-medium text-foreground">
                 Email address
               </label>
               <Input
@@ -149,7 +149,7 @@ export function RegisterForm({ callbackUrl, googleEnabled }: RegisterFormProps):
                 disabled={isLoading}
                 aria-invalid={Boolean(fieldErrors.email)}
                 aria-describedby={fieldErrors.email ? "email-error" : undefined}
-                className="border-white/15 bg-white/5 text-white placeholder:text-slate-500"
+                className="border-input bg-background text-foreground placeholder:text-muted-foreground"
               />
               {fieldErrors.email ? (
                 <p id="email-error" role="alert" className="text-xs font-medium text-red-300">
@@ -160,8 +160,8 @@ export function RegisterForm({ callbackUrl, googleEnabled }: RegisterFormProps):
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="image" className="text-sm font-medium text-slate-200">
-              Profile photo URL <span className="font-normal text-slate-500">(optional)</span>
+            <label htmlFor="image" className="text-sm font-medium text-foreground">
+              Profile photo URL <span className="font-normal text-muted-foreground">(optional)</span>
             </label>
             <Input
               id="image"
@@ -174,7 +174,7 @@ export function RegisterForm({ callbackUrl, googleEnabled }: RegisterFormProps):
               disabled={isLoading}
               aria-invalid={Boolean(fieldErrors.image)}
               aria-describedby={fieldErrors.image ? "image-error" : undefined}
-              className="border-white/15 bg-white/5 text-white placeholder:text-slate-500"
+              className="border-input bg-background text-foreground placeholder:text-muted-foreground"
             />
             {fieldErrors.image ? (
               <p id="image-error" role="alert" className="text-xs font-medium text-red-300">
@@ -223,7 +223,7 @@ export function RegisterForm({ callbackUrl, googleEnabled }: RegisterFormProps):
 
         {googleEnabled ? (
           <>
-            <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-slate-500">
+            <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground">
               <span className="h-px flex-1 bg-white/10" />
               or
               <span className="h-px flex-1 bg-white/10" />
@@ -231,7 +231,7 @@ export function RegisterForm({ callbackUrl, googleEnabled }: RegisterFormProps):
             <Button
               type="button"
               variant="outline"
-              className="w-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              className="w-full border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground"
               onClick={() => void handleGoogle()}
               disabled={isLoading}
             >
@@ -239,14 +239,14 @@ export function RegisterForm({ callbackUrl, googleEnabled }: RegisterFormProps):
             </Button>
           </>
         ) : (
-          <p className="rounded-md border border-white/10 bg-white/5 p-3 text-xs leading-5 text-slate-400">
+          <p className="rounded-md border border-border bg-muted p-3 text-xs leading-5 text-muted-foreground">
             Google sign-in is not configured here. Use email and password instead.
           </p>
         )}
 
-        <p className="text-center text-sm text-slate-400">
+        <p className="text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <Link href="/login" className="font-semibold text-electric hover:underline">
+          <Link href="/login" className="font-semibold text-primary hover:underline">
             Sign in
           </Link>
         </p>

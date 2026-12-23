@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_USER_ROLE, isUserRole, type OrderView } from "@pixelmart/shared";
 
 import { OrderDetailContent } from "@/components/orders/order-detail-content";
+import { PageHero } from "@/components/shared/page-hero";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
@@ -132,23 +133,10 @@ export function OrderDetailView({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      <section className="relative overflow-hidden rounded-2xl bg-charcoal px-6 py-10 text-white sm:px-10">
-        <div className="absolute inset-0 grid-backdrop opacity-40" aria-hidden="true" />
-        <div
-          className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-electric/20 blur-3xl"
-          aria-hidden="true"
-        />
-        <div className="relative max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sky-200">
-            Order details
-          </p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Your order</h1>
-          <p className="mt-3 text-sm leading-7 text-slate-300">
-            Purchase-time items and totals for this order. Pay securely with Stripe when you&apos;re
-            ready.
-          </p>
-        </div>
-      </section>
+      <PageHero eyebrow="Order details" title="Your order">
+        Purchase-time items and totals for this order. Pay securely with Stripe when you&apos;re
+        ready.
+      </PageHero>
 
       <div className="mt-8">
         {isBuyerReady ? (

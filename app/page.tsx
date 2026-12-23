@@ -30,7 +30,7 @@ const foundations = [
 export default function HomePage(): React.JSX.Element {
   return (
     <div id="top">
-      <section className="relative overflow-hidden bg-charcoal text-white">
+      <section className="relative overflow-hidden bg-background text-foreground dark:bg-charcoal dark:text-white">
         <div className="absolute inset-0 grid-backdrop opacity-40" aria-hidden="true" />
         <div
           className="absolute -left-40 top-24 h-96 w-96 rounded-full bg-electric/20 blur-3xl"
@@ -43,13 +43,13 @@ export default function HomePage(): React.JSX.Element {
 
         <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8 lg:py-28">
           <div className="flex flex-col justify-center">
-            <Badge className="w-fit border-white/15 bg-white/5 text-sky-200">
+            <Badge className="w-fit border-border bg-muted text-primary">
               Phase 1 foundation
             </Badge>
             <h1 className="mt-6 max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
               A sharper home for <span className="text-gradient">digital products.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
+            <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
               PixelMart is being built as a premium marketplace where creators present their best
               work and buyers discover assets with confidence. This initial release establishes the
               visual and technical foundation.
@@ -61,7 +61,7 @@ export default function HomePage(): React.JSX.Element {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                className="border-input bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground"
                 asChild
               >
                 <a href="#coming-soon">Sell on PixelMart</a>
@@ -73,10 +73,10 @@ export default function HomePage(): React.JSX.Element {
           </div>
 
           <div className="relative flex items-center justify-center" id="marketplace">
-            <div className="w-full max-w-md rotate-1 rounded-2xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur">
+            <div className="w-full max-w-md rotate-1 rounded-2xl border border-border bg-card p-6 text-foreground shadow-xl dark:border-white/10 dark:bg-white/5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
+                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
                     Foundation preview
                   </p>
                   <p className="mt-2 text-xl font-semibold">Built to feel intentional</p>
@@ -86,14 +86,14 @@ export default function HomePage(): React.JSX.Element {
               <div className="mt-8 space-y-3">
                 <div className="h-28 rounded-xl bg-gradient-to-br from-electric/30 via-sky-400/10 to-transparent" />
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="h-20 rounded-xl bg-white/5" />
-                  <div className="h-20 rounded-xl bg-white/5" />
+                  <div className="h-20 rounded-xl bg-muted" />
+                  <div className="h-20 rounded-xl bg-muted" />
                 </div>
-                <div className="flex items-center gap-3 rounded-xl border border-white/10 p-3">
-                  <span className="h-8 w-8 rounded-full bg-slate-500" />
+                <div className="flex items-center gap-3 rounded-xl border border-border p-3">
+                  <span className="h-8 w-8 rounded-full bg-muted-foreground/40" />
                   <div className="space-y-2">
-                    <div className="h-2.5 w-24 rounded bg-white/20" />
-                    <div className="h-2.5 w-16 rounded bg-white/10" />
+                    <div className="h-2.5 w-24 rounded bg-muted-foreground/40" />
+                    <div className="h-2.5 w-16 rounded bg-muted-foreground/30" />
                   </div>
                 </div>
               </div>
@@ -132,7 +132,7 @@ export default function HomePage(): React.JSX.Element {
         </div>
       </section>
 
-      <section id="creators" className="bg-navy py-20 text-white">
+      <section id="creators" className="bg-background py-20 text-foreground dark:bg-navy dark:text-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <SectionHeading
             inverted
@@ -140,23 +140,23 @@ export default function HomePage(): React.JSX.Element {
             title="Your work deserves a storefront with standards"
             description="Seller tools, public profiles, and product storytelling are planned as dedicated modules rather than afterthoughts."
           />
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8">
-            <p className="text-sm leading-7 text-slate-300">
+          <div className="rounded-2xl border border-border bg-card p-8 text-foreground">
+            <p className="text-sm leading-7 text-muted-foreground">
               The current build contains no marketplace data. It establishes the routing shell,
               design tokens, component conventions, API health monitoring, and shared contracts
               needed for the next phase.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-300">
+              <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
                 Next.js
               </span>
-              <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-300">
+              <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
                 Express
               </span>
-              <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-300">
+              <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
                 MongoDB
               </span>
-              <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-300">
+              <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
                 Zod
               </span>
             </div>

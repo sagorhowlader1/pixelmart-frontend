@@ -23,6 +23,29 @@
     --navy: 224 47% 12%;
     --electric: 217 91% 60%;
     --radius: 0.75rem;
+    color-scheme: light;
+  }
+
+  .dark {
+    --background: 222 45% 8%;
+    --foreground: 210 40% 98%;
+    --card: 222 40% 11%;
+    --card-foreground: 210 40% 98%;
+    --primary: 217 91% 62%;
+    --primary-foreground: 210 40% 98%;
+    --muted: 217 30% 16%;
+    --muted-foreground: 215 16% 74%;
+    --accent: 217 30% 18%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217 25% 22%;
+    --input: 217 25% 24%;
+    --ring: 217 91% 62%;
+    --charcoal: 220 14% 8%;
+    --navy: 224 50% 8%;
+    --electric: 217 91% 62%;
+    color-scheme: dark;
   }
 
   * {
@@ -40,6 +63,16 @@
 
   ::selection {
     @apply bg-electric/20 text-foreground;
+  }
+
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition:
+      background-color 150ms ease-in-out,
+      border-color 150ms ease-in-out,
+      color 150ms ease-in-out !important;
   }
 }
 

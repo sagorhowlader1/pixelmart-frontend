@@ -112,7 +112,7 @@ export function ReviewList({
                   className="text-sm font-bold text-amber-600"
                 >
                   {"★".repeat(review.rating)}
-                  <span className="text-slate-300">{"★".repeat(5 - review.rating)}</span>
+                  <span className="text-muted-foreground">{"★".repeat(5 - review.rating)}</span>
                 </div>
               </div>
               <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-foreground">

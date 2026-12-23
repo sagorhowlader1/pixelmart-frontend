@@ -7,6 +7,7 @@ import { useState } from "react";
 import { DEFAULT_USER_ROLE, isUserRole } from "@pixelmart/shared";
 
 import { CartLink } from "@/components/layout/cart-link";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { authClient } from "@/lib/auth-client";
 
 const navigation = [
@@ -53,7 +54,7 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
   const authLinks = (mobile: boolean): React.ReactNode => {
     if (isPending) {
       return (
-        <span className={`text-sm text-slate-400 ${mobile ? "block py-1" : ""}`} role="status">
+        <span className={`text-sm text-muted-foreground ${mobile ? "block py-1" : ""}`} role="status">
           Checking session…
         </span>
       );
@@ -67,8 +68,8 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
             onClick={() => setMenuOpen(false)}
             className={
               mobile
-                ? "text-sm font-medium text-slate-200"
-                : "text-sm font-medium text-slate-300 transition hover:text-white"
+                ? "text-sm font-medium text-foreground"
+                : "text-sm font-medium text-muted-foreground transition hover:text-foreground"
             }
           >
             Dashboard
@@ -86,8 +87,8 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
               onClick={() => setMenuOpen(false)}
               className={
                 mobile
-                  ? "text-sm font-medium text-slate-200"
-                  : "text-sm font-medium text-slate-300 transition hover:text-white"
+                  ? "text-sm font-medium text-foreground"
+                  : "text-sm font-medium text-muted-foreground transition hover:text-foreground"
               }
             >
               Orders
@@ -99,8 +100,8 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
               onClick={() => setMenuOpen(false)}
               className={
                 mobile
-                  ? "text-sm font-medium text-slate-200"
-                  : "text-sm font-medium text-slate-300 transition hover:text-white"
+                  ? "text-sm font-medium text-foreground"
+                  : "text-sm font-medium text-muted-foreground transition hover:text-foreground"
               }
             >
               Reviews
@@ -112,8 +113,8 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
               onClick={() => setMenuOpen(false)}
               className={
                 mobile
-                  ? "text-sm font-medium text-slate-200"
-                  : "text-sm font-medium text-slate-300 transition hover:text-white"
+                  ? "text-sm font-medium text-foreground"
+                  : "text-sm font-medium text-muted-foreground transition hover:text-foreground"
               }
             >
               Sell
@@ -126,8 +127,8 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
                 onClick={() => setMenuOpen(false)}
                 className={
                   mobile
-                    ? "text-sm font-medium text-slate-200"
-                    : "text-sm font-medium text-slate-300 transition hover:text-white"
+                    ? "text-sm font-medium text-foreground"
+                    : "text-sm font-medium text-muted-foreground transition hover:text-foreground"
                 }
               >
                 Products
@@ -137,8 +138,8 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
                 onClick={() => setMenuOpen(false)}
                 className={
                   mobile
-                    ? "text-sm font-medium text-slate-200"
-                    : "text-sm font-medium text-slate-300 transition hover:text-white"
+                    ? "text-sm font-medium text-foreground"
+                    : "text-sm font-medium text-muted-foreground transition hover:text-foreground"
                 }
               >
                 Categories
@@ -148,8 +149,8 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
                 onClick={() => setMenuOpen(false)}
                 className={
                   mobile
-                    ? "text-sm font-medium text-slate-200"
-                    : "text-sm font-medium text-slate-300 transition hover:text-white"
+                    ? "text-sm font-medium text-foreground"
+                    : "text-sm font-medium text-muted-foreground transition hover:text-foreground"
                 }
               >
                 Applications
@@ -159,8 +160,8 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
                 onClick={() => setMenuOpen(false)}
                 className={
                   mobile
-                    ? "text-sm font-medium text-slate-200"
-                    : "text-sm font-medium text-slate-300 transition hover:text-white"
+                    ? "text-sm font-medium text-foreground"
+                    : "text-sm font-medium text-muted-foreground transition hover:text-foreground"
                 }
               >
                 Reviews
@@ -172,8 +173,8 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
             onClick={() => setMenuOpen(false)}
             className={
               mobile
-                ? "text-sm font-medium text-slate-200"
-                : "text-sm font-medium text-slate-300 transition hover:text-white"
+                ? "text-sm font-medium text-foreground"
+                : "text-sm font-medium text-muted-foreground transition hover:text-foreground"
             }
           >
             Profile
@@ -201,8 +202,8 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
           onClick={() => setMenuOpen(false)}
           className={
             mobile
-              ? "text-sm font-medium text-slate-200"
-              : "text-sm font-medium text-slate-300 transition hover:text-white"
+              ? "text-sm font-medium text-foreground"
+              : "text-sm font-medium text-muted-foreground transition hover:text-foreground"
           }
         >
           Login
@@ -219,10 +220,10 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-charcoal/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-3" aria-label="PixelMart home">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-electric shadow-glow">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-electric text-white shadow-glow">
             <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" aria-hidden="true">
               <path
                 fill="currentColor"
@@ -230,7 +231,7 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
               />
             </svg>
           </span>
-          <span className="text-lg font-bold tracking-tight text-white">PixelMart</span>
+          <span className="text-lg font-bold tracking-tight text-foreground">PixelMart</span>
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Primary navigation">
@@ -238,22 +239,27 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
             <Link
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-slate-300 transition hover:text-white"
+              className="text-sm font-medium text-muted-foreground transition hover:text-foreground"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-4 md:flex">{authLinks(false)}</div>
+        <div className="hidden items-center gap-4 md:flex">
+          <ThemeToggle />
+          {authLinks(false)}
+        </div>
 
-        <button
-          type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/20 text-white md:hidden"
-          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-input text-foreground"
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
           <svg
             viewBox="0 0 24 24"
             className="h-5 w-5"
@@ -266,13 +272,14 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
             ) : (
               <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
             )}
-          </svg>
-        </button>
-      </div>
+</svg>
+          </button>
+        </div>
+        </div>
 
       {menuOpen ? (
         <nav
-          className="border-t border-white/10 bg-charcoal px-4 py-4 md:hidden"
+          className="border-t border-border bg-card px-4 py-4 md:hidden"
           aria-label="Mobile navigation"
         >
           <div className="flex flex-col gap-3">
@@ -280,13 +287,13 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-sm font-medium text-slate-200"
+                className="text-sm font-medium text-foreground"
                 onClick={() => setMenuOpen(false)}
               >
                 {item.label}
               </Link>
             ))}
-            <div className="mt-1 flex flex-col gap-3 border-t border-white/10 pt-4">
+            <div className="mt-1 flex flex-col gap-3 border-t border-border pt-4">
               {authLinks(true)}
             </div>
           </div>

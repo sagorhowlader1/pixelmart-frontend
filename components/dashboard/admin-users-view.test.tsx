@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AdminUserListResult, AdminUserSummary, UserRole } from "@pixelmart/shared";
+import type { AdminUserSummary } from "@pixelmart/shared";
 
 const sessionMock = vi.hoisted(() => ({
   current: null as unknown,
@@ -221,5 +221,198 @@ it("renders the user table with roles and status", async () => {
       buyer.id,
       true,
     );
+  });
+});
+
+describe("AdminUsersView search, pagination, and errors", () => {
+  it("passes the search term and resets to page 1 when the search input changes", async () => {
+    listUsersMock.mockResolvedValue(list([buyer]));
+    root = await render();
+    await flush();
+
+    const firstCall = listUsersMock.mock.calls[0];
+    expect(firstCall).toBeTruthy();
+    expect(firstCall[1]).toEqual({ page: 1, pageSize: 20, search: "" });
+
+    const input = document.getElementById("user-search") as HTMLInputElement;
+    await act(async () => {
+      const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )?.set;
+      nativeInputValueSetter?.call(input, "ava@example.com");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await flush();
+
+    const lastCall = listUsersMock.mock.calls[listUsersMock.mock.calls.length - 1];
+    expect(lastCall).toBeTruthy();
+    expect(lastCall[1]).toEqual({ page: 1, pageSize: 20, search: "ava@example.com" });
+  });
+
+  it("requests the next page when Next is clicked and shows pagination", async () => {
+    listUsersMock.mockImplementation(async (_base, query) => {
+      if (query.page === 2) {
+        return list([seller], 2, 20, 25);
+      }
+      return list([buyer], 1, 20, 25);
+    });
+
+    root = await render();
+    await flush();
+    expect(document.body.textContent).toContain("Page 1 of 2");
+
+    const next = Array.from(document.querySelectorAll("button")).find(
+      (button) => button.textContent === "Next",
+    );
+    expect(next).toBeTruthy();
+    await act(async () => {
+      next?.click();
+    });
+    await flush();
+
+    expect(document.body.textContent).toContain("Page 2 of 2");
+    expect(document.body.textContent).toContain("Sam Seller");
+
+    const lastCall = listUsersMock.mock.calls[listUsersMock.mock.calls.length - 1];
+    expect(lastCall[1]).toEqual({ page: 2, pageSize: 20, search: "" });
+  });
+
+  it("disables Previous on the first page and Next on the last page", async () => {
+    listUsersMock.mockImplementation(async (_base, query) => {
+      if (query.page === 2) {
+        return list([seller], 2, 20, 25);
+      }
+      return list([buyer], 1, 20, 25);
+    });
+
+    root = await render();
+    await flush();
+
+    const previous = Array.from(document.querySelectorAll("button")).find(
+      (button) => button.textContent === "Previous",
+    ) as HTMLButtonElement;
+    const next = Array.from(document.querySelectorAll("button")).find(
+      (button) => button.textContent === "Next",
+    ) as HTMLButtonElement;
+    expect(previous.disabled).toBe(true);
+    expect(next.disabled).toBe(false);
+
+    await act(async () => {
+      next?.click();
+    });
+    await flush();
+
+    const previousAfter = Array.from(document.querySelectorAll("button")).find(
+      (button) => button.textContent === "Previous",
+    ) as HTMLButtonElement;
+    const nextAfter = Array.from(document.querySelectorAll("button")).find(
+      (button) => button.textContent === "Next",
+    ) as HTMLButtonElement;
+    expect(previousAfter.disabled).toBe(false);
+    expect(nextAfter.disabled).toBe(true);
+  });
+
+  it("shows the API error message when a role change fails and re-enables the UI", async () => {
+    listUsersMock.mockResolvedValue(list([buyer]));
+    changeUserRoleMock.mockRejectedValue(new Error("LAST_ADMIN"));
+    root = await render();
+    await flush();
+
+    const select = document.querySelector(
+      'select[aria-label="Role for Ava Buyer"]',
+    ) as HTMLSelectElement;
+    await act(async () => {
+      select.value = "seller";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await flush();
+
+    const confirm = Array.from(document.querySelectorAll("button")).find(
+      (button) => button.textContent === "Confirm",
+    );
+    await act(async () => {
+      confirm?.click();
+    });
+    await flush();
+
+    expect(document.body.textContent).toContain("LAST_ADMIN");
+    expect(changeUserRoleMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a pending Working state and disables the confirm button while a mutation is in flight", async () => {
+    listUsersMock.mockResolvedValue(list([buyer]));
+    let resolveRole: ((value: { user: AdminUserSummary }) => void) | null = null;
+    changeUserRoleMock.mockReturnValue(
+      new Promise((resolve) => {
+        resolveRole = resolve;
+      }),
+    );
+
+    root = await render();
+    await flush();
+
+    const select = document.querySelector(
+      'select[aria-label="Role for Ava Buyer"]',
+    ) as HTMLSelectElement;
+    await act(async () => {
+      select.value = "seller";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await flush();
+
+    const confirm = Array.from(document.querySelectorAll("button")).find(
+      (button) => button.textContent === "Confirm",
+    ) as HTMLButtonElement;
+    expect(confirm).toBeTruthy();
+
+    await act(async () => {
+      confirm?.click();
+    });
+
+    // While in flight, the confirm button should show a pending label and the
+    // table's role select should be disabled.
+    expect(changeUserRoleMock).toHaveBeenCalledTimes(1);
+    const pendingConfirm = Array.from(document.querySelectorAll("button")).find(
+      (button) => button.textContent === "Working...",
+    ) as HTMLButtonElement;
+    expect(pendingConfirm).toBeTruthy();
+    expect(pendingConfirm.disabled).toBe(true);
+
+    const pendingSelect = document.querySelector(
+      'select[aria-label="Role for Ava Buyer"]',
+    ) as HTMLSelectElement;
+    expect(pendingSelect.disabled).toBe(true);
+
+    await act(async () => {
+      resolveRole?.({ user: { ...buyer, role: "seller" } });
+    });
+    await flush();
+  });
+
+  it("renders the empty state when a search returns no matches", async () => {
+    listUsersMock.mockImplementation(async (_base, query) => {
+      if (query.search) {
+        return list([]);
+      }
+      return list([buyer]);
+    });
+
+    root = await render();
+    await flush();
+    expect(document.body.textContent).toContain("Ava Buyer");
+
+    const input = document.getElementById("user-search") as HTMLInputElement;
+    await act(async () => {
+      const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )?.set;
+      nativeInputValueSetter?.call(input, "nobody@example.com");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await flush();
+
+    expect(document.body.textContent).toContain("No users found.");
   });
 });

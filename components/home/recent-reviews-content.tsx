@@ -77,7 +77,7 @@ export function RecentReviewCard({ review }: { review: RecentReviewView }): Reac
             </p>
             <div aria-label={`${review.rating} stars`} className="text-sm font-bold text-amber-600">
               {"★".repeat(safeRating)}
-              <span className="text-slate-300">{"★".repeat(5 - safeRating)}</span>
+              <span className="text-muted-foreground">{"★".repeat(5 - safeRating)}</span>
             </div>
           </div>
 

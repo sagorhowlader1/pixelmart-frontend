@@ -75,8 +75,8 @@ export function CartLink({
       aria-label={label}
       className={
         mobile
-          ? "inline-flex items-center gap-2 text-sm font-medium text-slate-200"
-          : "inline-flex items-center gap-2 text-sm font-medium text-slate-300 transition hover:text-white"
+          ? "inline-flex items-center gap-2 text-sm font-medium text-foreground"
+          : "inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
       }
     >
       <span>Cart</span>

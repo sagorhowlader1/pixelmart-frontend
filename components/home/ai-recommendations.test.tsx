@@ -43,7 +43,7 @@ function renderCard(
 }
 
 function renderLoginPrompt(): string {
-  return renderToStaticMarkup(<AiRecommendationsLoginPrompt />);
+  return renderToStaticMarkup(<AiRecommendationsLoginPrompt callbackUrl="/" />);
 }
 
 function renderForm(
@@ -55,7 +55,6 @@ function renderForm(
       isLoading={false}
       error={null}
       isAuthenticated={true}
-      isBuyer={true}
       onQueryChange={() => undefined}
       onSubmit={() => undefined}
       {...overrides}
