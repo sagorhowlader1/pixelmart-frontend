@@ -18,7 +18,35 @@ import { getWebEnvironment } from "./env";
 let auth: Auth | null = null;
 let mongoClient: MongoClient | null = null;
 
-function createAuth() {
+/**
+ * Per-endpoint sliding-window limits (window in seconds, max attempts) for
+ * sensitive authentication endpoints. Stricter than Better Auth's built-in
+ * defaults and scoped per client IP + path so repeated attempts against one
+ * account/IP are throttled without affecting unrelated traffic.
+ */
+const AUTH_RATE_LIMITS: Record<string, { window: number; max: number }> = {
+  "/sign-in/email": { window: 15 * 60, max: 5 },
+  "/sign-up/email": { window: 15 * 60, max: 3 },
+  "/sign-in/social": { window: 15 * 60, max: 10 },
+};
+
+export interface CreateAuthOptions {
+  /**
+   * Whether to enable rate limiting. Defaults to enabled outside the test
+   * environment. The focused rate-limit test forces it on with low thresholds.
+   */
+  rateLimitEnabled?: boolean;
+  /** Optional full rate-limit override (used by focused tests). */
+  rateLimit?: {
+    enabled: boolean;
+    window?: number;
+    max?: number;
+    storage?: "memory" | "database" | "secondary-storage";
+    customRules?: Record<string, { window: number; max: number } | false>;
+  };
+}
+
+export function createAuth(options: CreateAuthOptions = {}) {
   const env = getWebEnvironment();
 
   if (!env.BETTER_AUTH_SECRET) {
@@ -62,6 +90,13 @@ function createAuth() {
       // Keep origin/CSRF checks enabled even when NODE_ENV=test so tests exercise
       // the same protection as development and production.
       disableOriginCheck: false,
+      // Client-IP detection: use the edge-set x-real-ip only. This header is set by
+      // the platform proxy and is not client-controllable, so the rate-limit key
+      // cannot be influenced by a spoofable client header. No trusted-proxy CIDR
+      // list is required because the single trusted header is used directly.
+      ipAddress: {
+        ipAddressHeaders: ["x-real-ip"],
+      },
     },
     user: {
       additionalFields: {
@@ -83,6 +118,26 @@ function createAuth() {
       expiresIn: AUTH_COOKIE_SESSION_MAX_AGE_SECONDS,
       updateAge: 60 * 60 * 24,
     },
+    rateLimit: options.rateLimit
+      ? {
+          enabled: options.rateLimit.enabled,
+          window: options.rateLimit.window ?? 10,
+          max: options.rateLimit.max ?? 100,
+          storage: options.rateLimit.storage ?? "memory",
+          customRules: options.rateLimit.customRules,
+        }
+      : {
+          enabled: options.rateLimitEnabled ?? env.NODE_ENV !== "test",
+          // General window/max for non-sensitive routes; the sensitive auth
+          // endpoints are governed by the stricter customRules below.
+          window: 15 * 60,
+          max: 100,
+          // Persistent, serverless-safe storage via the existing MongoDB adapter
+          // in production (no Redis / new adapter). In-memory for dev/test so
+          // isolated runs are not coupled to a database.
+          storage: env.NODE_ENV === "production" ? "database" : "memory",
+          customRules: { ...AUTH_RATE_LIMITS },
+        },
     plugins: [
       jwt({
         disableSettingJwtHeader: true,
