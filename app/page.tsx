@@ -1,5 +1,7 @@
 import { AiRecommendations } from "@/components/home/ai-recommendations";
 import { FeaturedCreators } from "@/components/home/featured-creators";
+import { BecomeASeller } from "@/components/home/become-a-seller";
+import { HowItWorks } from "@/components/home/how-it-works";
 import { TrendingProducts } from "@/components/home/trending-products";
 import { FeaturedProducts } from "@/components/home/featured-products";
 import { HeroSearch } from "@/components/home/hero-search";
@@ -187,6 +189,8 @@ export default function HomePage(): React.JSX.Element {
           </Reveal>
       </section>
 
+      <HowItWorks />
+
       <Reveal>
         <RecentReviews apiBaseUrl={getWebApiBaseUrl()} />
       </Reveal>
@@ -194,6 +198,8 @@ export default function HomePage(): React.JSX.Element {
       <Reveal>
         <AiRecommendations apiBaseUrl={getWebApiBaseUrl()} />
       </Reveal>
+
+      <BecomeASeller />
 
       <Reveal className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="rounded-2xl bg-gradient-to-br from-electric to-sky-500 px-6 py-12 text-center text-white sm:px-12">
