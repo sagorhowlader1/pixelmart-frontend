@@ -1,4 +1,5 @@
 import { AiRecommendations } from "@/components/home/ai-recommendations";
+import { HeroSearch } from "@/components/home/hero-search";
 import { RecentReviews } from "@/components/home/recent-reviews";
 import { Reveal, Stagger, StaggerItem } from "@/components/animation/Reveal";
 import { Badge } from "@/components/ui/badge";
@@ -55,7 +56,10 @@ export default function HomePage(): React.JSX.Element {
               work and buyers discover assets with confidence. This initial release establishes the
               visual and technical foundation.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-8">
+              <HeroSearch />
+            </div>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               <Button size="lg" asChild>
                 <a href="#marketplace">Explore the foundation</a>
               </Button>

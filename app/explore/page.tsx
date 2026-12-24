@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import type { Metadata } from "next";
 
 import { CatalogView } from "@/components/catalog/catalog-view";
@@ -9,5 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default function ExplorePage(): React.JSX.Element {
-  return <CatalogView apiBaseUrl={getWebApiBaseUrl()} />;
+  return (
+    <Suspense fallback={null}>
+      <CatalogView apiBaseUrl={getWebApiBaseUrl()} />
+    </Suspense>
+  );
 }
