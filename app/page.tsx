@@ -14,21 +14,26 @@ import { getWebApiBaseUrl } from "@/lib/env";
 const foundations = [
   {
     index: "01",
-    title: "Creator-first storefronts",
+    title: "Secure Purchases",
     description:
-      "A clear place to present digital work, tell the story behind it, and build trust.",
+      "Pay through Stripe-powered checkout with payment processing handled securely.",
   },
   {
     index: "02",
-    title: "Discovery that feels curated",
-    description:
-      "Structure for search, thoughtful filtering, and collections that surface quality.",
+    title: "Instant Downloads — Coming Soon",
+    description: "Secure access to purchased digital files is coming soon.",
   },
   {
     index: "03",
-    title: "Secure delivery by design",
+    title: "Creator-Friendly Selling Tools",
     description:
-      "A foundation prepared for private files, verified purchases, and predictable access.",
+      "Manage your digital products and track sales from your seller dashboard.",
+  },
+  {
+    index: "04",
+    title: "Transparent Product Information",
+    description:
+      "Explore clear descriptions, pricing, categories, and seller details before you buy.",
   },
 ];
 
@@ -136,12 +141,12 @@ export default function HomePage(): React.JSX.Element {
       <section id="why" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
-            eyebrow="Foundation principles"
-            title="A marketplace built on clear decisions"
-            description="The first phase focuses on structure, consistency, and a visual identity that can grow into the full PixelMart experience."
+            eyebrow="Why PixelMart"
+            title="Why Choose PixelMart?"
+            description="A marketplace designed to make digital buying clearer and selling simpler."
           />
         </Reveal>
-        <Stagger className="mt-10 grid gap-5 md:grid-cols-3">
+        <Stagger className="mt-10 grid gap-5 sm:grid-cols-2">
           {foundations.map((item) => (
             <StaggerItem key={item.index}>
               <FeatureCard {...item} />
