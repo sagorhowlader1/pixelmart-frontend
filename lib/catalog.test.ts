@@ -16,12 +16,14 @@ describe("catalog helpers", () => {
       "oldest",
       "price-asc",
       "price-desc",
+      "popular",
     ]);
     expect(CATALOG_SORT_OPTIONS.map((option) => option.label)).toEqual([
       "Newest first",
       "Oldest first",
       "Price: low to high",
       "Price: high to low",
+      "Most popular",
     ]);
   });
 
@@ -57,7 +59,7 @@ describe("catalog helpers", () => {
     expect(parseCatalogSort("price-desc")).toBe("price-desc");
     expect(parseCatalogSort("oldest")).toBe("oldest");
     expect(parseCatalogSort("newest")).toBe("newest");
-    expect(parseCatalogSort("popular")).toBe("newest");
+    expect(parseCatalogSort("popular")).toBe("popular");
     expect(parseCatalogSort("")).toBe("newest");
   });
 

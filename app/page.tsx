@@ -1,4 +1,5 @@
 import { AiRecommendations } from "@/components/home/ai-recommendations";
+import { TrendingProducts } from "@/components/home/trending-products";
 import { FeaturedProducts } from "@/components/home/featured-products";
 import { HeroSearch } from "@/components/home/hero-search";
 import { RecentReviews } from "@/components/home/recent-reviews";
@@ -126,6 +127,8 @@ export default function HomePage(): React.JSX.Element {
       </section>
 
       <FeaturedProducts apiBaseUrl={getWebApiBaseUrl()} />
+
+      <TrendingProducts apiBaseUrl={getWebApiBaseUrl()} />
 
       <section id="why" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <Reveal>
