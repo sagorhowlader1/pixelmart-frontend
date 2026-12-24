@@ -7,6 +7,7 @@ import type { AdminStats } from "@pixelmart/shared";
 import { getAdminStats, friendlyDashboardStatsError } from "@/lib/dashboard-stats-api";
 import { getWebApiBaseUrl } from "@/lib/env.browser";
 
+import { AnimatedCard } from "@/components/animation/AnimatedCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,7 +21,7 @@ interface StatCardProps {
 
 function StatCard({ title, value, subtitle, badge }: StatCardProps) {
   return (
-    <Card>
+    <AnimatedCard whileInView>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">{title}</CardTitle>
         {badge && <Badge>{badge}</Badge>}
@@ -29,7 +30,7 @@ function StatCard({ title, value, subtitle, badge }: StatCardProps) {
         <div className="text-2xl font-bold">{value}</div>
         {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
       </CardContent>
-    </Card>
+    </AnimatedCard>
   );
 }
 

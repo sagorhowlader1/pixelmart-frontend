@@ -1,5 +1,6 @@
 import { AiRecommendations } from "@/components/home/ai-recommendations";
 import { RecentReviews } from "@/components/home/recent-reviews";
+import { Reveal, Stagger, StaggerItem } from "@/components/animation/Reveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FeatureCard } from "@/components/shared/feature-card";
@@ -42,7 +43,7 @@ export default function HomePage(): React.JSX.Element {
         />
 
         <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8 lg:py-28">
-          <div className="flex flex-col justify-center">
+          <Reveal className="flex flex-col justify-center">
             <Badge className="w-fit border-border bg-muted text-primary">
               Phase 1 foundation
             </Badge>
@@ -70,10 +71,10 @@ export default function HomePage(): React.JSX.Element {
             <p id="coming-soon" className="mt-4 text-xs text-slate-500">
               Marketplace workflows arrive in a later phase.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="relative flex items-center justify-center" id="marketplace">
-            <div className="w-full max-w-md rotate-1 rounded-2xl border border-border bg-card p-6 text-foreground shadow-xl dark:border-white/10 dark:bg-white/5">
+          <Reveal className="relative flex items-center justify-center" delay={0.1}>
+            <div id="marketplace" className="w-full max-w-md rotate-1 rounded-2xl border border-border bg-card p-6 text-foreground shadow-xl dark:border-white/10 dark:bg-white/5">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
@@ -96,9 +97,9 @@ export default function HomePage(): React.JSX.Element {
                     <div className="h-2.5 w-16 rounded bg-muted-foreground/30" />
                   </div>
                 </div>
-              </div>
+</div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -120,20 +121,24 @@ export default function HomePage(): React.JSX.Element {
       </section>
 
       <section id="why" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="Foundation principles"
-          title="A marketplace built on clear decisions"
-          description="The first phase focuses on structure, consistency, and a visual identity that can grow into the full PixelMart experience."
-        />
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Foundation principles"
+            title="A marketplace built on clear decisions"
+            description="The first phase focuses on structure, consistency, and a visual identity that can grow into the full PixelMart experience."
+          />
+        </Reveal>
+        <Stagger className="mt-10 grid gap-5 md:grid-cols-3">
           {foundations.map((item) => (
-            <FeatureCard key={item.index} {...item} />
+            <StaggerItem key={item.index}>
+              <FeatureCard {...item} />
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </section>
 
       <section id="creators" className="bg-background py-20 text-foreground dark:bg-navy dark:text-white">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <Reveal className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <SectionHeading
             inverted
             eyebrow="For independent makers"
@@ -161,14 +166,18 @@ export default function HomePage(): React.JSX.Element {
               </span>
             </div>
           </div>
-        </div>
+          </Reveal>
       </section>
 
-      <RecentReviews apiBaseUrl={getWebApiBaseUrl()} />
+      <Reveal>
+        <RecentReviews apiBaseUrl={getWebApiBaseUrl()} />
+      </Reveal>
 
-      <AiRecommendations apiBaseUrl={getWebApiBaseUrl()} />
+      <Reveal>
+        <AiRecommendations apiBaseUrl={getWebApiBaseUrl()} />
+      </Reveal>
 
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+      <Reveal className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="rounded-2xl bg-gradient-to-br from-electric to-sky-500 px-6 py-12 text-center text-white sm:px-12">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/80">
             Next phase
@@ -181,7 +190,7 @@ export default function HomePage(): React.JSX.Element {
             added as focused phases on top of this verified foundation.
           </p>
         </div>
-      </section>
-    </div>
+        </Reveal>
+      </div>
   );
 }

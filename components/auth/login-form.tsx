@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
 import { loginSchema } from "@pixelmart/shared";
@@ -135,12 +136,19 @@ export function LoginForm({ callbackUrl, googleEnabled }: LoginFormProps): React
           />
 
           {formError ? (
-            <p
-              role="alert"
-              className="rounded-md border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200"
-            >
-              {formError}
-            </p>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.p
+                key="form-error"
+                role="alert"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18 }}
+                className="rounded-md border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200"
+              >
+                {formError}
+              </motion.p>
+            </AnimatePresence>
           ) : null}
 
           <Button type="submit" className="w-full" disabled={isLoading}>

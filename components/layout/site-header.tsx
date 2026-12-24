@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -253,12 +254,13 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
 
         <div className="flex items-center gap-2 md:hidden">
           <ThemeToggle />
-          <button
+          <motion.button
             type="button"
             className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-input text-foreground"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
+            whileTap={{ scale: 0.94, transition: { duration: 0.16 } }}
           >
           <svg
             viewBox="0 0 24 24"
@@ -273,32 +275,39 @@ export function SiteHeader({ apiBaseUrl }: SiteHeaderProps): React.JSX.Element {
               <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
             )}
 </svg>
-          </button>
+          </motion.button>
         </div>
         </div>
 
-      {menuOpen ? (
-        <nav
-          className="border-t border-border bg-card px-4 py-4 md:hidden"
-          aria-label="Mobile navigation"
-        >
-          <div className="flex flex-col gap-3">
-            {navigation.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="text-sm font-medium text-foreground"
-                onClick={() => setMenuOpen(false)}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <div className="mt-1 flex flex-col gap-3 border-t border-border pt-4">
-              {authLinks(true)}
+      <AnimatePresence>
+        {menuOpen ? (
+          <motion.nav
+            key="mobile-nav"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-border bg-card px-4 py-4 md:hidden"
+            aria-label="Mobile navigation"
+          >
+            <div className="flex flex-col gap-3">
+              {navigation.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="text-sm font-medium text-foreground"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <div className="mt-1 flex flex-col gap-3 border-t border-border pt-4">
+                {authLinks(true)}
+              </div>
             </div>
-          </div>
-        </nav>
-      ) : null}
+          </motion.nav>
+        ) : null}
+      </AnimatePresence>
     </header>
   );
 }

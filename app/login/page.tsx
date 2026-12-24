@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { resolveSafeCallbackUrl } from "@pixelmart/shared";
 
+import { Reveal } from "@/components/animation/Reveal";
 import { LoginForm } from "@/components/auth/login-form";
 import { getWebAuthBaseUrl, isGoogleAuthConfigured } from "@/lib/env";
 
@@ -25,7 +26,7 @@ export default async function LoginPage({
     <div className="relative isolate overflow-hidden bg-background py-16 sm:py-24">
       <div className="grid-backdrop absolute inset-0 opacity-30" aria-hidden="true" />
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <div className="space-y-5 text-foreground">
+        <Reveal className="space-y-5 text-foreground">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">
             Secure access
           </p>
@@ -36,8 +37,10 @@ export default async function LoginPage({
             Manage your profile and pick up where you left off. PixelMart keeps your session active
             across reloads.
           </p>
-        </div>
-        <LoginForm callbackUrl={callbackUrl} googleEnabled={isGoogleAuthConfigured()} />
+        </Reveal>
+        <Reveal delay={0.1}>
+          <LoginForm callbackUrl={callbackUrl} googleEnabled={isGoogleAuthConfigured()} />
+        </Reveal>
       </div>
     </div>
   );

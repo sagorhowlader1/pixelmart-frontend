@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -199,7 +200,11 @@ function CartItemRow({
     item.lineTotal === null
   ) {
     return (
-      <li data-product-id={item.productId}>
+      <motion.li
+        layout
+        exit={{ opacity: 0, y: -8, transition: { duration: 0.18 } }}
+        data-product-id={item.productId}
+      >
         <Card className="border-amber-500/30">
           <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-4">
@@ -231,14 +236,18 @@ function CartItemRow({
             </Button>
           </CardContent>
         </Card>
-      </li>
+      </motion.li>
     );
   }
 
   const product = item.product;
 
   return (
-    <li data-product-id={item.productId}>
+    <motion.li
+      layout
+      exit={{ opacity: 0, y: -8, transition: { duration: 0.18 } }}
+      data-product-id={item.productId}
+    >
       <Card>
         <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 gap-4">
@@ -294,7 +303,7 @@ function CartItemRow({
           </div>
         </CardContent>
       </Card>
-    </li>
+    </motion.li>
   );
 }
 
@@ -418,15 +427,17 @@ export function CartContent({
           ) : null}
 
           <ul className="space-y-4" aria-label="Cart items">
-            {cart.items.map((item) => (
-              <CartItemRow
-                key={item.productId}
-                item={item}
-                pendingAction={pendingItems[item.productId]}
-                onRemoveItem={onRemoveItem}
-                onUpdateQuantity={onUpdateQuantity}
-              />
-            ))}
+            <AnimatePresence initial={false}>
+              {cart.items.map((item) => (
+                <CartItemRow
+                  key={item.productId}
+                  item={item}
+                  pendingAction={pendingItems[item.productId]}
+                  onRemoveItem={onRemoveItem}
+                  onUpdateQuantity={onUpdateQuantity}
+                />
+              ))}
+            </AnimatePresence>
           </ul>
         </div>
 

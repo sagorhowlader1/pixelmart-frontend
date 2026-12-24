@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { AnimationProvider } from "@/components/animation/animation-provider";
 import { ApplicationShell } from "@/components/layout/application-shell";
 import { ThemeProvider } from "@/lib/theme-provider";
 
@@ -36,7 +37,9 @@ export default function RootLayout({
       </head>
       <body>
         <ThemeProvider>
-          <ApplicationShell>{children}</ApplicationShell>
+          <AnimationProvider>
+            <ApplicationShell>{children}</ApplicationShell>
+          </AnimationProvider>
         </ThemeProvider>
       </body>
     </html>

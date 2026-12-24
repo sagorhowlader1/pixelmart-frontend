@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { BuyerStats } from "@pixelmart/shared";
 
+import { AnimatedCard } from "@/components/animation/AnimatedCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -14,7 +15,7 @@ interface StatCardProps {
 
 function StatCard({ label, value, icon, subtitle }: StatCardProps): React.JSX.Element {
   return (
-    <Card className="overflow-hidden">
+    <AnimatedCard whileInView className="overflow-hidden">
       <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
         <div className="space-y-1">
           <CardTitle className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -29,7 +30,7 @@ function StatCard({ label, value, icon, subtitle }: StatCardProps): React.JSX.El
       <CardContent className="pt-0">
         <p className="text-2xl font-bold tracking-tight">{value}</p>
       </CardContent>
-    </Card>
+    </AnimatedCard>
   );
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
 import { Input } from "@/components/ui/input";
@@ -59,19 +60,46 @@ export function PasswordInput({
           aria-pressed={visible}
           disabled={disabled}
         >
-          {visible ? "Hide" : "Show"}
+          <motion.span
+            initial={false}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
+          >
+            {visible ? "Hide" : "Show"}
+          </motion.span>
         </button>
       </div>
-      {hint ? (
-        <p id={hintId} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-      {error ? (
-        <p id={errorId} role="alert" className="text-xs font-medium text-destructive">
-          {error}
-        </p>
-      ) : null}
+      <AnimatePresence mode="wait" initial={false}>
+        {hint ? (
+          <motion.p
+            key={hintId}
+            id={hintId}
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18 }}
+            className="text-xs text-muted-foreground"
+          >
+            {hint}
+          </motion.p>
+        ) : null}
+      </AnimatePresence>
+      <AnimatePresence mode="wait" initial={false}>
+        {error ? (
+          <motion.p
+            key={errorId}
+            id={errorId}
+            role="alert"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18 }}
+            className="text-xs font-medium text-destructive"
+          >
+            {error}
+          </motion.p>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

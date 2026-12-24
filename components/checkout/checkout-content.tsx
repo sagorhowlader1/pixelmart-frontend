@@ -6,6 +6,7 @@ import { type CartView } from "@pixelmart/shared";
 
 import { cartItemCountLabel } from "@/lib/cart";
 
+import { AnimatedCard } from "@/components/animation/AnimatedCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -108,7 +109,7 @@ export function CheckoutContent({
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Card>
+        <AnimatedCard whileInView>
           <CardHeader>
             <CardTitle>Items</CardTitle>
             <CardDescription>
@@ -153,10 +154,10 @@ export function CheckoutContent({
               ))}
             </ul>
           </CardContent>
-        </Card>
+        </AnimatedCard>
 
         <aside aria-label="Order summary" className="lg:sticky lg:top-24 lg:self-start">
-          <Card>
+          <AnimatedCard whileInView>
             <CardHeader>
               <CardTitle>Order summary</CardTitle>
               <CardDescription>Server-side pricing from your cart.</CardDescription>
@@ -198,7 +199,7 @@ export function CheckoutContent({
                 </p>
               ) : null}
             </CardContent>
-          </Card>
+          </AnimatedCard>
         </aside>
       </div>
     </div>

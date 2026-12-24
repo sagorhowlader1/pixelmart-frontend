@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { resolveSafeCallbackUrl } from "@pixelmart/shared";
 
+import { Reveal } from "@/components/animation/Reveal";
 import { RegisterForm } from "@/components/auth/register-form";
 import { getWebAuthBaseUrl, isGoogleAuthConfigured } from "@/lib/env";
 
@@ -25,7 +26,7 @@ export default async function RegisterPage({
     <div className="relative isolate overflow-hidden bg-background py-16 sm:py-24">
       <div className="grid-backdrop absolute inset-0 opacity-30" aria-hidden="true" />
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <div className="space-y-5 text-foreground">
+        <Reveal className="space-y-5 text-foreground">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">
             Get started
           </p>
@@ -36,8 +37,10 @@ export default async function RegisterPage({
             Create your account in a minute. Every new PixelMart account starts as a Buyer, with
             seller tools coming in a later phase.
           </p>
-        </div>
-        <RegisterForm callbackUrl={callbackUrl} googleEnabled={isGoogleAuthConfigured()} />
+        </Reveal>
+        <Reveal delay={0.1}>
+          <RegisterForm callbackUrl={callbackUrl} googleEnabled={isGoogleAuthConfigured()} />
+        </Reveal>
       </div>
     </div>
   );

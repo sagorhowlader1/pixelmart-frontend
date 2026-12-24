@@ -13,6 +13,7 @@ import {
   type PublicProductSummary,
 } from "@pixelmart/shared";
 
+import { AnimatedCard } from "@/components/animation/AnimatedCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -243,7 +244,7 @@ function CatalogProductCard({
 
   return (
     <li data-product-id={product.id}>
-      <Card className="group flex h-full flex-col overflow-hidden transition hover:border-electric/40 hover:shadow-md">
+      <AnimatedCard whileInView className="flex h-full flex-col overflow-hidden">
         <CatalogThumbnail product={product} />
         <CardContent className="flex flex-1 flex-col gap-3 p-4">
           <div className="space-y-1.5">
@@ -307,7 +308,7 @@ function CatalogProductCard({
             {isAdding ? "Adding…" : "Add to cart"}
           </Button>
         </CardContent>
-      </Card>
+      </AnimatedCard>
     </li>
   );
 }
